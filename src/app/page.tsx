@@ -3,9 +3,10 @@ import {
   ArrowRight,
   Check,
   Clock,
+  Compass,
   Feather,
   Heart,
-  Sparkles,
+  ListTree,
   SlidersHorizontal,
   Sun,
 } from "lucide-react";
@@ -180,7 +181,7 @@ export default async function LandingPage() {
               style={{ "--tilt": "3deg", transform: "rotate(3deg)", animationDelay: "-3s" } as React.CSSProperties}
             >
               <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--sage-primary)]">
-                <Sparkles className="h-3.5 w-3.5" /> A little suggestion
+                <ListTree className="h-3.5 w-3.5" /> A little suggestion
               </p>
               <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
                 Break &ldquo;Plan trip&rdquo; into 3 small steps?
@@ -226,7 +227,7 @@ export default async function LandingPage() {
                 body: "Ask for ideas on a single task. You see every suggestion first and keep only what feels right.",
               },
               {
-                icon: Sparkles,
+                icon: Compass,
                 tone: "var(--accent-primary)",
                 bg: "var(--accent-soft)",
                 title: "Full companion",

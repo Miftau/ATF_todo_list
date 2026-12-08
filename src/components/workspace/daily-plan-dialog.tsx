@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Check, Clock, Loader2, Sparkles, Sun } from "lucide-react";
+import { Check, Clock, Compass, Loader2, Sun } from "lucide-react";
 import { NativeDialog } from "@/components/native-dialog";
 import type { DailyPlanSuggestion, Task } from "@/lib/types";
 
@@ -127,7 +127,7 @@ export function DailyPlanDialog({
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{plan ? "Regenerate Plan" : "Generate Daily Plan"}</span>
                 </>
               )}

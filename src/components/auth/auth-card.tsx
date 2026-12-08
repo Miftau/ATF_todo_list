@@ -6,14 +6,16 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   CheckCircle2,
+  Compass,
   Eye,
   EyeOff,
   KeyRound,
   Loader2,
   Play,
   ShieldCheck,
-  Sparkles,
+  SlidersHorizontal,
 } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -343,7 +345,7 @@ export function AuthCard({
             <ul className="mt-8 space-y-4 text-sm text-[var(--ink-secondary)]">
               <li className="flex items-start gap-3">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--sage-soft)] text-[var(--sage-primary)]">
-                  ✓
+                  <Check className="h-3 w-3" aria-hidden="true" />
                 </span>
                 <span>
                   <strong className="text-[var(--ink-primary)]">100% Human-First:</strong> Toggle AI
@@ -352,7 +354,7 @@ export function AuthCard({
               </li>
               <li className="flex items-start gap-3">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)]">
-                  ✨
+                  <SlidersHorizontal className="h-3 w-3" aria-hidden="true" />
                 </span>
                 <span>
                   <strong className="text-[var(--ink-primary)]">Selective or Full AI:</strong> Preview
@@ -764,7 +766,7 @@ export function AuthCard({
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--ink-primary)]">
-                    <Sparkles className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+                    <Compass className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
                     Interactive Demo Workspace
                   </div>
                   <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">

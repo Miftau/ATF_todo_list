@@ -9,10 +9,10 @@ import {
   ChevronUp,
   Clock,
   Flag,
+  ListTree,
   Loader2,
   Pencil,
   Plus,
-  Sparkles,
   Sun,
   Timer,
   Trash2,
@@ -355,7 +355,7 @@ export function TaskCard({
                 {isSuggesting ? (
                   <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  <ListTree className="h-3 w-3" aria-hidden="true" />
                 )}
                 <span>Suggest Steps</span>
               </button>

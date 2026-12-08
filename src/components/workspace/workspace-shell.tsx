@@ -4,8 +4,10 @@ import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  CalendarClock,
   CalendarDays,
   CheckCircle2,
+  Compass,
   Feather,
   FolderPlus,
   Inbox,
@@ -15,7 +17,6 @@ import {
   RotateCcw,
   Search,
   SlidersHorizontal,
-  Sparkles,
   Sun,
   Trash2,
   UserPlus,
@@ -545,7 +546,7 @@ export function WorkspaceShell({
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Full AI</span>
             </button>
           </div>
@@ -559,7 +560,7 @@ export function WorkspaceShell({
                   onClick={() => setDailyPlanOpen(true)}
                   className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent-primary)] transition hover:border-[var(--accent-primary)] cursor-pointer"
                 >
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
                   <span className="hidden md:inline">Plan My Day</span>
                 </button>
 
@@ -744,7 +745,7 @@ export function WorkspaceShell({
                 onClick={() => setDailyPlanOpen(true)}
                 className="inline-flex sm:hidden min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] px-4 text-xs font-semibold text-[var(--accent-primary)] cursor-pointer"
               >
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Plan My Day with AI</span>
               </button>
             )}

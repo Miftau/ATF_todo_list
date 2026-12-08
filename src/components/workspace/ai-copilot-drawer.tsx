@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, Plus, Send, Sparkles, X } from "lucide-react";
+import { Check, Loader2, MessagesSquare, Plus, Send, X } from "lucide-react";
 import type { CopilotProposal, DraftTaskSuggestion } from "@/lib/types";
 import type { CreateTaskInput } from "@/lib/db/repository";
 import { todayIsoDate } from "@/lib/utils";
@@ -122,7 +122,7 @@ export function AiCopilotDrawer({
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-4">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-primary)]">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
+            <MessagesSquare className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
             <h2 className="font-editorial text-lg font-medium leading-none">

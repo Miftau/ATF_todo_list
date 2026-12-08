@@ -5,10 +5,11 @@ import {
   Calendar,
   Check,
   Clock,
+  ListChecks,
+  ListPlus,
   Loader2,
   Plus,
   SlidersHorizontal,
-  Sparkles,
   Sun,
   X,
 } from "lucide-react";
@@ -219,7 +220,7 @@ export function QuickCapture({
                 {isAiParsing ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ListPlus className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
                 <span>AI Structure</span>
               </button>
@@ -416,7 +417,7 @@ export function QuickCapture({
         <div className="mt-4 rounded-2xl border border-[var(--sage-primary)]/40 bg-[var(--sage-soft)]/50 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[var(--sage-primary)]" aria-hidden="true" />
+              <ListChecks className="h-4 w-4 text-[var(--sage-primary)]" aria-hidden="true" />
               <p className="text-sm font-semibold text-[var(--ink-primary)]">
                 AI Draft Preview — select or edit what you want to keep
               </p>
