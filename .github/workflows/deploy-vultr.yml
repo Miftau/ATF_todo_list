@@ -16,11 +16,20 @@ jobs:
     name: Typecheck & Next.js Build Verification
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 native)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf ./* ./.[!.]* ./..?* 2>/dev/null || true
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-target"
+          git checkout --detach refs/remotes/origin/ci-target
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: "npm"
@@ -40,8 +49,17 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 native)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          rm -rf ./* ./.[!.]* ./..?* 2>/dev/null || true
+          git init --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "+${GITHUB_REF}:refs/remotes/origin/ci-target"
+          git checkout --detach refs/remotes/origin/ci-target
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
 
       - name: Check Vultr SSH Secrets
         id: check_secrets
@@ -56,19 +74,10 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Set up Docker Buildx
+      - name: Build production Docker image
         if: steps.check_secrets.outputs.configured == 'true'
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build production Docker image with GitHub cache
-        if: steps.check_secrets.outputs.configured == 'true'
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          load: true
-          tags: atf-todo-app:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+        run: |
+          DOCKER_BUILDKIT=1 docker build -t atf-todo-app:latest .
 
       - name: Prepare SSH connection & deployment bundle
         if: steps.check_secrets.outputs.configured == 'true'
