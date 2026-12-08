@@ -1,0 +1,250 @@
+name: CI & Deploy to Vultr
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vultr-production-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Typecheck & Next.js Build Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Verify Next.js standalone production build
+        run: npm run build
+
+  deploy-vultr:
+    name: Build Container & Deploy to Vultr VPS
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Vultr SSH Secrets
+        id: check_secrets
+        env:
+          VULTR_HOST: ${{ secrets.VULTR_HOST }}
+          VULTR_SSH_KEY: ${{ secrets.VULTR_SSH_KEY }}
+        run: |
+          if [ -z "$VULTR_HOST" ] || [ -z "$VULTR_SSH_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipping Vultr deploy because VULTR_HOST or VULTR_SSH_KEY secret is not configured yet."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build production Docker image with GitHub cache
+        if: steps.check_secrets.outputs.configured == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: atf-todo-app:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Prepare SSH connection & deployment bundle
+        if: steps.check_secrets.outputs.configured == 'true'
+        env:
+          VULTR_HOST: ${{ secrets.VULTR_HOST }}
+          VULTR_PORT: ${{ secrets.VULTR_PORT || '22' }}
+          VULTR_SSH_KEY: ${{ secrets.VULTR_SSH_KEY }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          NEON_AUTH_BASE_URL: ${{ secrets.NEON_AUTH_BASE_URL }}
+          NEON_AUTH_COOKIE_SECRET: ${{ secrets.NEON_AUTH_COOKIE_SECRET }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ secrets.GROQ_MODEL || 'openai/gpt-oss-120b' }}
+          APP_DOMAIN: ${{ secrets.APP_DOMAIN }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          # Normalize Windows CRLF if pasted from Windows clipboard
+          printf '%s\n' "$VULTR_SSH_KEY" | tr -d '\r' > ~/.ssh/id_vultr
+          chmod 600 ~/.ssh/id_vultr
+          ssh-keyscan -p "$VULTR_PORT" -T 20 -H "$VULTR_HOST" >> ~/.ssh/known_hosts
+
+          # Export built image & deployment manifests
+          mkdir -p /tmp/vultr-bundle/deploy
+          cp docker-compose.yml Dockerfile .env.example /tmp/vultr-bundle/
+          cp deploy/Caddyfile deploy/vultr-setup.sh /tmp/vultr-bundle/deploy/
+          docker save atf-todo-app:latest | gzip > /tmp/vultr-bundle/image.tar.gz
+
+          # Safely serialize environment variables from GitHub Secrets using Node.js (prevents shell escaping issues)
+          node - << 'NODE_EOF'
+          const fs = require("fs");
+          const host = (process.env.VULTR_HOST || "").trim();
+          const rawDomain = (process.env.APP_DOMAIN || "").trim();
+          const isCustomDomain = Boolean(rawDomain && rawDomain !== ":80");
+          const effectiveDomain = isCustomDomain ? rawDomain : ":80";
+          const publicUrl = isCustomDomain ? `https://${rawDomain}` : `http://${host}`;
+          const allowHttpCookies = isCustomDomain ? "false" : "true";
+
+          const entries = {
+            DATABASE_URL: process.env.DATABASE_URL || "",
+            DATABASE_URL_UNPOOLED: process.env.DATABASE_URL_UNPOOLED || "",
+            NEON_AUTH_BASE_URL: process.env.NEON_AUTH_BASE_URL || "",
+            NEON_AUTH_COOKIE_SECRET: process.env.NEON_AUTH_COOKIE_SECRET || "",
+            GROQ_API_KEY: process.env.GROQ_API_KEY || "",
+            GROQ_MODEL: process.env.GROQ_MODEL || "openai/gpt-oss-120b",
+            APP_DOMAIN: effectiveDomain,
+            NEXT_PUBLIC_APP_URL: publicUrl,
+            ALLOW_HTTP_COOKIES: allowHttpCookies,
+          };
+
+          const lines = [];
+          for (const [k, v] of Object.entries(entries)) {
+            if (v !== "") {
+              const escaped = String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "");
+              lines.push(`${k}="${escaped}"`);
+            }
+          }
+          fs.writeFileSync("/tmp/vultr-bundle/.env.secrets", lines.join("\n") + "\n", { mode: 0o600 });
+          NODE_EOF
+
+      - name: Provision Vultr Server & Roll Out Release
+        if: steps.check_secrets.outputs.configured == 'true'
+        env:
+          VULTR_HOST: ${{ secrets.VULTR_HOST }}
+          VULTR_USER: ${{ secrets.VULTR_USER || 'root' }}
+          VULTR_PORT: ${{ secrets.VULTR_PORT || '22' }}
+          APP_DOMAIN: ${{ secrets.APP_DOMAIN }}
+        run: |
+          set -euo pipefail
+          SSH_OPTS="-i ~/.ssh/id_vultr -p ${VULTR_PORT} -o StrictHostKeyChecking=accept-new"
+          SCP_OPTS="-i ~/.ssh/id_vultr -P ${VULTR_PORT} -o StrictHostKeyChecking=accept-new"
+
+          # 1. Ensure /opt/atf-todo exists and Docker + UFW are installed on fresh Ubuntu VPS
+          ssh $SSH_OPTS "${VULTR_USER}@${VULTR_HOST}" << 'REMOTE_PREP'
+            set -euo pipefail
+            SUDO=""
+            if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; fi
+
+            if ! command -v docker >/dev/null 2>&1; then
+              echo "==> Installing Docker Engine & Compose plugin on fresh Vultr VPS..."
+              export DEBIAN_FRONTEND=noninteractive
+              $SUDO apt-get update -y
+              $SUDO apt-get install -y ca-certificates curl gnupg ufw
+              $SUDO install -m 0755 -d /etc/apt/keyrings
+              curl -fsSL https://download.docker.com/linux/ubuntu/gpg | $SUDO gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+              $SUDO chmod a+r /etc/apt/keyrings/docker.gpg
+              echo \
+                "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+                $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+                $SUDO tee /etc/apt/sources.list.d/docker.list > /dev/null
+              $SUDO apt-get update -y
+              $SUDO apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+              $SUDO systemctl enable --now docker
+
+              $SUDO ufw allow OpenSSH
+              $SUDO ufw allow 80/tcp
+              $SUDO ufw allow 443/tcp
+              $SUDO ufw allow 443/udp
+              $SUDO ufw --force enable
+            fi
+
+            $SUDO mkdir -p /opt/atf-todo/deploy
+            $SUDO chown -R "$(whoami)":"$(whoami)" /opt/atf-todo
+          REMOTE_PREP
+
+          # 2. Upload compose files, env secrets, and pre-built Docker image
+          scp $SCP_OPTS \
+            /tmp/vultr-bundle/docker-compose.yml \
+            /tmp/vultr-bundle/Dockerfile \
+            /tmp/vultr-bundle/.env.example \
+            /tmp/vultr-bundle/.env.secrets \
+            /tmp/vultr-bundle/image.tar.gz \
+            "${VULTR_USER}@${VULTR_HOST}:/opt/atf-todo/"
+
+          scp $SCP_OPTS \
+            /tmp/vultr-bundle/deploy/Caddyfile \
+            /tmp/vultr-bundle/deploy/vultr-setup.sh \
+            "${VULTR_USER}@${VULTR_HOST}:/opt/atf-todo/deploy/"
+
+          # 3. Merge .env safely, load Docker image, start containers, and verify /api/health
+          ssh $SSH_OPTS "${VULTR_USER}@${VULTR_HOST}" << 'REMOTE_DEPLOY'
+            set -euo pipefail
+            umask 077
+            SUDO=""
+            if [ "$(id -u)" -ne 0 ] && ! groups | grep -qw docker; then SUDO="sudo"; fi
+
+            cd /opt/atf-todo
+            touch .env
+            chmod 600 .env .env.secrets
+
+            # Merge incoming GitHub Secrets into .env (incoming keys override existing keys; server-only keys stay intact)
+            while IFS= read -r line || [ -n "$line" ]; do
+              [ -z "$line" ] && continue
+              key="${line%%=*}"
+              grep -v "^${key}=" .env > .env.tmp || true
+              mv .env.tmp .env
+              printf '%s\n' "$line" >> .env
+            done < .env.secrets
+            rm -f .env.secrets
+
+            # Guarantee NEON_AUTH_COOKIE_SECRET (>=32 chars) exists even if omitted in GitHub Secrets
+            if ! grep -q "^NEON_AUTH_COOKIE_SECRET=" .env; then
+              GENERATED_SECRET=$(openssl rand -base64 36 | tr -d '\n')
+              printf 'NEON_AUTH_COOKIE_SECRET="%s"\n' "$GENERATED_SECRET" >> .env
+            fi
+            chmod 600 .env
+
+            echo "==> Loading pre-built container image..."
+            gunzip -c image.tar.gz | $SUDO docker load
+            rm -f image.tar.gz
+
+            echo "==> Starting Docker Compose stack..."
+            $SUDO docker compose up -d --no-build --remove-orphans
+            $SUDO docker image prune -f
+
+            echo "==> Verifying /api/health endpoint..."
+            HEALTHY=0
+            for i in $(seq 1 20); do
+              if curl -fsS http://127.0.0.1/api/health >/dev/null 2>&1 || \
+                 $SUDO docker exec atf-todo-app node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" >/dev/null 2>&1; then
+                HEALTHY=1
+                break
+              fi
+              sleep 2
+            done
+
+            if [ "$HEALTHY" -ne 1 ]; then
+              echo "::error::Application container failed post-deploy healthcheck!"
+              $SUDO docker compose logs --tail=60
+              exit 1
+            fi
+            echo "==> Atelier Flow is live and healthy!"
+          REMOTE_DEPLOY
+
+          if [ -n "$APP_DOMAIN" ] && [ "$APP_DOMAIN" != ":80" ]; then
+            echo "### Deployed Successfully to https://${APP_DOMAIN}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Deployed Successfully to http://${VULTR_HOST}" >> "$GITHUB_STEP_SUMMARY"
+          fi

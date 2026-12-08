@@ -1,0 +1,42 @@
+{
+  "name": "atf-todo-list",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Human-first, AI-optional To-Do workspace powered by Next.js, Neon Postgres & Auth, and Groq GPT-OSS 120B",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@neon/auth": "^0.8.2",
+    "@neondatabase/serverless": "^1.2.2",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "groq-sdk": "^1.6.0",
+    "lucide-react": "^1.89.0",
+    "next": "^16.5.1",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@neon/config": "^1.14.18",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}

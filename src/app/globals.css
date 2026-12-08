@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2ece4;
+  --bg-elevated: #fffdf9;
+  --border-subtle: #e6dfd5;
+  --border-strong: #cfc3b4;
+  --ink-primary: #1c1917;
+  --ink-secondary: #575049;
+  --ink-muted: #7d756d;
+  --accent-primary: #c2532b;
+  --accent-primary-hover: #a6431f;
+  --accent-soft: #faeae3;
+  --accent-ink: #8a3416;
+  --sage-primary: #2f6b52;
+  --sage-soft: #e4f1eb;
+  --amber-primary: #b45309;
+  --amber-soft: #fef3c7;
+  --danger-primary: #b91c1c;
+  --danger-soft: #fee2e2;
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px -8px rgba(28, 25, 23, 0.06);
+  --shadow-float: 0 20px 45px -12px rgba(28, 25, 23, 0.16), 0 4px 12px -2px rgba(28, 25, 23, 0.08);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #13110f;
+  --bg-surface: #1c1916;
+  --bg-subtle: #25211d;
+  --bg-elevated: #221e1a;
+  --border-subtle: #322d28;
+  --border-strong: #4a423b;
+  --ink-primary: #f5f1ea;
+  --ink-secondary: #b8b0a4;
+  --ink-muted: #887f74;
+  --accent-primary: #e07650;
+  --accent-primary-hover: #ea8967;
+  --accent-soft: rgba(224, 118, 80, 0.16);
+  --accent-ink: #f3a68a;
+  --sage-primary: #68b392;
+  --sage-soft: rgba(104, 179, 146, 0.15);
+  --amber-primary: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.15);
+  --danger-primary: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.15);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -10px rgba(0, 0, 0, 0.45);
+  --shadow-float: 0 24px 54px -12px rgba(0, 0, 0, 0.65), 0 4px 14px -2px rgba(0, 0, 0, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Prevent iOS Safari zoom on form inputs & guarantee comfortable reading size (Modern Web Guidance) */
+input,
+textarea,
+select {
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+/* High-contrast accessible keyboard focus ring */
+:focus-visible {
+  outline: 2.5px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Canonical screen-reader-only helper (Modern Web Guidance: clip-path inset(50%)) */
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Native <dialog> top-layer & scroll containment rules (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(15, 12, 10, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+dialog[open].editorial-modal {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.25rem;
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-float);
+  width: min(36rem, calc(100vw - 1.5rem));
+  max-height: min(88svh, 48rem);
+  overflow-y: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open].editorial-modal {
+    animation: dialog-rise 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes dialog-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Subtle paper grain & custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+/* Safe-area bottom padding for mobile thumb bars */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
