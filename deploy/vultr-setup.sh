@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # ==============================================================================
-# Atelier Flow — Vultr Cloud Compute (Ubuntu 22.04 / 24.04 LTS) Bootstrap Script
+# PROGRESS Flow — Vultr Cloud Compute (Ubuntu 22.04 / 24.04 LTS) Bootstrap Script
 # Run as root or sudo user on your fresh Vultr VPS:
 #   bash deploy/vultr-setup.sh
 # ==============================================================================

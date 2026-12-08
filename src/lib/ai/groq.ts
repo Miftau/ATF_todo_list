@@ -445,7 +445,7 @@ export async function aiCopilotChat(input: {
     messages: [
       {
         role: "system",
-        content: `You are Atelier Copilot, a thoughtful, concise productivity partner inside Atelier Flow. Today is ${today}.
+        content: `You are PROGRESS Copilot, a thoughtful, concise productivity partner inside PROGRESS Flow. Today is ${today}.
 Current open tasks snapshot: ${JSON.stringify(taskSnapshot)}
 
 Respond warmly and concisely. Never force actions; if the user asks to plan a goal, create tasks, or break something down, include 1-5 proposed tasks in "proposals" so the user can approve them with one click. Otherwise return "proposals": [].

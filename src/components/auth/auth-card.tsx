@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth/client";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteFooter } from "@/components/site-footer";
 
 export type AuthViewMode = "sign-in" | "sign-up" | "forgot-password" | "verify-otp";
 
@@ -313,10 +314,10 @@ export function AuthCard({
           className="group inline-flex items-center gap-2.5 text-[var(--ink-primary)] no-underline"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-primary)] font-editorial text-lg font-semibold text-white shadow-sm">
-            A
+            P
           </span>
           <span className="font-editorial text-xl font-medium tracking-tight">
-            Atelier Flow
+            PROGRESS Flow
           </span>
         </Link>
 
@@ -329,18 +330,14 @@ export function AuthCard({
         {/* Left editorial story column (desktop) */}
         <section className="hidden lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:pr-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--ink-secondary)]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--sage-primary)]" aria-hidden="true" />
-              Neon Auth + Lakebase Postgres
-            </span>
-            <h2 className="mt-5 font-editorial text-4xl leading-[1.15] font-normal tracking-tight text-[var(--ink-primary)]">
-              Deliberate focus,{" "}
-              <span className="italic text-[var(--accent-primary)]">tailored to how you think.</span>
+            <p className="font-hand text-3xl text-[var(--accent-primary)]">welcome in ✿</p>
+            <h2 className="mt-2 font-editorial text-4xl leading-[1.1] font-medium text-[var(--ink-primary)]">
+              A calmer way to{" "}
+              <span className="italic text-[var(--accent-primary)]">keep your day.</span>
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[var(--ink-secondary)]">
-              Use Atelier Flow purely by hand as a serene daily task journal, invite selective AI
-              suggestions when breaking down tough goals, or let Groq GPT-OSS 120B help plan your
-              entire day.
+              Keep it all by hand, ask for a little help on one task, or let AI shape your whole
+              day. It&apos;s your list, so you set the pace.
             </p>
 
             <ul className="mt-8 space-y-4 text-sm text-[var(--ink-secondary)]">
@@ -391,7 +388,7 @@ export function AuthCard({
         {/* Right authentication card */}
         <section className="lg:col-span-7">
           <div
-            className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-8"
+            className="paper rounded-[2rem] p-6 sm:p-9"
             style={{ boxShadow: "var(--shadow-card)" }}
           >
             {/* Mode Switcher Tabs */}
@@ -798,6 +795,7 @@ export function AuthCard({
           </div>
         </section>
       </main>
+      <SiteFooter className="!pb-7" />
     </div>
   );
 }

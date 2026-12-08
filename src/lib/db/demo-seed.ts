@@ -39,7 +39,7 @@ export function buildDemoSeedData(): {
   const tasks: SeedTaskDef[] = [
     {
       listSlug: "product",
-      title: "Deploy Atelier Flow onto Vultr Cloud Compute",
+      title: "Deploy PROGRESS Flow onto Vultr Cloud Compute",
       description:
         "Verify standalone Docker image, Caddy HTTPS reverse proxy, Neon pooled connection string, and health endpoint.",
       priority: "urgent",

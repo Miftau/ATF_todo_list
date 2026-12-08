@@ -26,7 +26,7 @@ export function createDemoSessionToken(customName?: string): {
   const payload: DemoSessionPayload = {
     userId: `demo_${shortId}`,
     name: customName?.trim() || "Guest Explorer",
-    email: `demo-${shortId}@atelierflow.demo`,
+    email: `demo-${shortId}@progressflow.demo`,
     exp: Math.floor(Date.now() / 1000) + DEMO_TTL_SECONDS,
   };
 

@@ -1,28 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/caveat";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-serif",
-  display: "swap",
-  style: ["normal", "italic"],
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "Atelier Flow — Human-First, AI-Optional Task Workspace",
+  title: "PROGRESS Flow — Human-First, AI-Optional Task Workspace",
   description:
     "An editorial, mobile-friendly task journal powered by Neon Lakebase Postgres, Neon Auth, and optional Groq GPT-OSS 120B intelligence.",
 };
@@ -31,8 +16,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF7F2" },
-    { media: "(prefers-color-scheme: dark)", color: "#13110F" },
+    { media: "(prefers-color-scheme: light)", color: "#FBF5EC" },
+    { media: "(prefers-color-scheme: dark)", color: "#17110D" },
   ],
 };
 
@@ -56,7 +41,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${newsreader.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
+      className="font-sans-stack"
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

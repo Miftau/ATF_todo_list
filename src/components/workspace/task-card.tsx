@@ -75,6 +75,14 @@ export function TaskCard({
   const overdue = isOverdue(task.dueDate, task.completed);
   const completedSteps = task.subtasks.filter((s) => s.completed).length;
   const pStyle = priorityMeta[task.priority] || priorityMeta.medium;
+  const ribbonColor =
+    task.priority === "urgent"
+      ? "var(--danger-primary)"
+      : task.priority === "high"
+        ? "var(--accent-primary)"
+        : task.priority === "medium"
+          ? "var(--amber-primary)"
+          : "var(--sage-primary)";
 
   async function handleToggleSubtask(subtaskId: string) {
     const updatedSubtasks = task.subtasks.map((st) =>
@@ -158,13 +166,17 @@ export function TaskCard({
 
   return (
     <article
-      className={`group rounded-2xl border transition ${
+      style={{
+        boxShadow: task.completed ? "none" : "var(--shadow-card)",
+        ["--ribbon" as string]: ribbonColor,
+      }}
+      className={`group relative overflow-hidden rounded-[1.4rem] border transition duration-200 ${
         task.completed
-          ? "border-[var(--border-subtle)] bg-[var(--bg-subtle)]/45 opacity-80"
-          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
+          ? "border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 opacity-75"
+          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
       }`}
-      style={{ boxShadow: task.completed ? "none" : "var(--shadow-card)" }}
     >
+      {!task.completed && <span className="task-ribbon" aria-hidden="true" />}
       <div className="flex items-start gap-3 p-4">
         {/* Accessible Completion Toggle (44x44 touch target padding) */}
         <button
@@ -179,9 +191,9 @@ export function TaskCard({
           className=" -ml-1.5 -mt-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl cursor-pointer"
         >
           <span
-            className={`flex h-5 w-5 items-center justify-center rounded-full border-2 transition ${
+            className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition ${
               task.completed
-                ? "border-[var(--sage-primary)] bg-[var(--sage-primary)] text-white"
+                ? "check-pop border-[var(--sage-primary)] bg-[var(--sage-primary)] text-white"
                 : "border-[var(--border-strong)] bg-[var(--bg-canvas)] group-hover:border-[var(--accent-primary)]"
             }`}
           >

@@ -1,4 +1,4 @@
-# Deploying Atelier Flow on Vultr
+# Deploying PROGRESS Flow on Vultr
 
 This guide covers **Zero-Touch GitHub Actions CI/CD** (recommended) as well as **Manual SSH Deployment** to a **Vultr Cloud Compute** Ubuntu VPS using **Docker Compose** and **Caddy** (automatic Let's Encrypt HTTPS).
 
@@ -60,7 +60,7 @@ Once your secrets are saved in GitHub, commit and push to `main`:
 
 ```powershell
 git add .
-git commit -m "Implement Atelier Flow app and automated Vultr CI/CD"
+git commit -m "Implement PROGRESS Flow app and automated Vultr CI/CD"
 git push origin main
 ```
 

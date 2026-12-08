@@ -240,7 +240,7 @@ jobs:
               $SUDO docker compose logs --tail=60
               exit 1
             fi
-            echo "==> Atelier Flow is live and healthy!"
+            echo "==> PROGRESS Flow is live and healthy!"
           REMOTE_DEPLOY
 
           if [ -n "$APP_DOMAIN" ] && [ "$APP_DOMAIN" != ":80" ]; then

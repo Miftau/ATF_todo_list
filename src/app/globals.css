@@ -1,80 +1,129 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   PROGRESS Flow — "Sunlit Journal" design system
+   Warm clay + sage palette, soft organic shapes, handwritten accents,
+   tactile paper surfaces. Token names are stable so every component re-themes.
+   ========================================================================== */
+
 :root,
 [data-theme="light"] {
+  --font-serif: "Fraunces Variable";
+  --font-sans: "Figtree Variable";
+  --font-hand: "Caveat Variable";
+  --font-mono: "JetBrains Mono Variable";
   color-scheme: light;
-  --bg-canvas: #faf7f2;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f2ece4;
-  --bg-elevated: #fffdf9;
-  --border-subtle: #e6dfd5;
-  --border-strong: #cfc3b4;
-  --ink-primary: #1c1917;
-  --ink-secondary: #575049;
-  --ink-muted: #7d756d;
-  --accent-primary: #c2532b;
-  --accent-primary-hover: #a6431f;
-  --accent-soft: #faeae3;
-  --accent-ink: #8a3416;
-  --sage-primary: #2f6b52;
-  --sage-soft: #e4f1eb;
-  --amber-primary: #b45309;
-  --amber-soft: #fef3c7;
-  --danger-primary: #b91c1c;
-  --danger-soft: #fee2e2;
-  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.04), 0 8px 24px -8px rgba(28, 25, 23, 0.06);
-  --shadow-float: 0 20px 45px -12px rgba(28, 25, 23, 0.16), 0 4px 12px -2px rgba(28, 25, 23, 0.08);
+  --bg-canvas: #fbf5ec;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #f5ebdc;
+  --bg-elevated: #ffffff;
+  --border-subtle: #eadfcd;
+  --border-strong: #d6c6ae;
+  --ink-primary: #2a2018;
+  --ink-secondary: #66584a;
+  --ink-muted: #968776;
+  --accent-primary: #e0572b;
+  --accent-primary-hover: #c44420;
+  --accent-soft: #fde6da;
+  --accent-ink: #9c3414;
+  --sage-primary: #3d7a61;
+  --sage-soft: #e1f0e7;
+  --amber-primary: #cf8310;
+  --amber-soft: #fbedc8;
+  --danger-primary: #c23a3a;
+  --danger-soft: #fbe0de;
+  --glow-a: rgba(244, 170, 125, 0.34);
+  --glow-b: rgba(139, 191, 160, 0.26);
+  --glow-c: rgba(246, 205, 120, 0.22);
+  --shadow-card: 0 1px 1px rgba(74, 48, 24, 0.04), 0 10px 30px -12px rgba(122, 78, 36, 0.18);
+  --shadow-float: 0 28px 60px -18px rgba(122, 78, 36, 0.32), 0 6px 16px -4px rgba(74, 48, 24, 0.1);
+  --radius-card: 1.5rem;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #13110f;
-  --bg-surface: #1c1916;
-  --bg-subtle: #25211d;
-  --bg-elevated: #221e1a;
-  --border-subtle: #322d28;
-  --border-strong: #4a423b;
-  --ink-primary: #f5f1ea;
-  --ink-secondary: #b8b0a4;
-  --ink-muted: #887f74;
-  --accent-primary: #e07650;
-  --accent-primary-hover: #ea8967;
-  --accent-soft: rgba(224, 118, 80, 0.16);
-  --accent-ink: #f3a68a;
-  --sage-primary: #68b392;
-  --sage-soft: rgba(104, 179, 146, 0.15);
-  --amber-primary: #f59e0b;
-  --amber-soft: rgba(245, 158, 11, 0.15);
-  --danger-primary: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.15);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -10px rgba(0, 0, 0, 0.45);
-  --shadow-float: 0 24px 54px -12px rgba(0, 0, 0, 0.65), 0 4px 14px -2px rgba(0, 0, 0, 0.4);
+  --bg-canvas: #17110d;
+  --bg-surface: #211912;
+  --bg-subtle: #2b2119;
+  --bg-elevated: #271e16;
+  --border-subtle: #3a2e23;
+  --border-strong: #55453a;
+  --ink-primary: #f7efe3;
+  --ink-secondary: #c2b3a0;
+  --ink-muted: #8f8070;
+  --accent-primary: #f0764a;
+  --accent-primary-hover: #f68f69;
+  --accent-soft: rgba(240, 118, 74, 0.17);
+  --accent-ink: #f7ad90;
+  --sage-primary: #73bf9c;
+  --sage-soft: rgba(115, 191, 156, 0.15);
+  --amber-primary: #f5a524;
+  --amber-soft: rgba(245, 165, 36, 0.15);
+  --danger-primary: #f47a7a;
+  --danger-soft: rgba(244, 122, 122, 0.15);
+  --glow-a: rgba(240, 118, 74, 0.13);
+  --glow-b: rgba(115, 191, 156, 0.1);
+  --glow-c: rgba(245, 165, 36, 0.08);
+  --shadow-card: 0 1px 1px rgba(0, 0, 0, 0.3), 0 14px 34px -14px rgba(0, 0, 0, 0.55);
+  --shadow-float: 0 30px 64px -16px rgba(0, 0, 0, 0.7), 0 6px 18px -4px rgba(0, 0, 0, 0.45);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(60rem 36rem at 8% -6%, var(--glow-a), transparent 62%),
+    radial-gradient(48rem 32rem at 100% 4%, var(--glow-b), transparent 60%),
+    radial-gradient(52rem 34rem at 50% 108%, var(--glow-c), transparent 62%);
+  background-attachment: fixed;
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-  line-height: 1.55;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
+body {
+  position: relative;
+  background: transparent;
+}
+
+/* Soft paper grain over the whole page, below content */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
 .font-editorial {
-  font-family: var(--font-serif), Georgia, Cambria, "Times New Roman", serif;
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  letter-spacing: -0.015em;
+}
+
+.font-hand {
+  font-family: var(--font-hand), "Segoe Script", cursive;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .font-mono-code {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* Prevent iOS Safari zoom on form inputs & guarantee comfortable reading size (Modern Web Guidance) */
+/* Comfortable form controls; 16px minimum prevents iOS zoom */
 input,
 textarea,
 select {
@@ -82,13 +131,23 @@ select {
   font-size: max(1rem, 1em);
 }
 
-/* High-contrast accessible keyboard focus ring */
+input,
+textarea,
+select {
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
 :focus-visible {
   outline: 2.5px solid var(--accent-primary);
   outline-offset: 2px;
 }
 
-/* Canonical screen-reader-only helper (Modern Web Guidance: clip-path inset(50%)) */
 .visually-hidden {
   position: absolute;
   clip-path: inset(50%);
@@ -101,7 +160,7 @@ select {
   white-space: nowrap;
 }
 
-/* Native <dialog> top-layer & scroll containment rules (Modern Web Guidance) */
+/* ----- Native <dialog> ----- */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -109,33 +168,33 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(15, 12, 10, 0.56);
-  backdrop-filter: blur(4px);
+  background: rgba(38, 24, 12, 0.5);
+  backdrop-filter: blur(6px);
 }
 
 dialog[open].editorial-modal {
   margin: auto;
   padding: 0;
   border: 1px solid var(--border-subtle);
-  border-radius: 1.25rem;
+  border-radius: 1.75rem;
   background: var(--bg-surface);
   color: var(--ink-primary);
   box-shadow: var(--shadow-float);
-  width: min(36rem, calc(100vw - 1.5rem));
-  max-height: min(88svh, 48rem);
+  width: min(38rem, calc(100vw - 1.25rem));
+  max-height: min(90svh, 50rem);
   overflow-y: auto;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   dialog[open].editorial-modal {
-    animation: dialog-rise 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: dialog-rise 260ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
 
 @keyframes dialog-rise {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(16px) scale(0.97);
   }
   to {
     opacity: 1;
@@ -143,22 +202,79 @@ dialog[open].editorial-modal {
   }
 }
 
-/* Subtle paper grain & custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+/* ----- Signature components ----- */
+
+/* Tactile paper card with a soft warm shadow */
+.paper {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+/* Hand-drawn feeling highlight behind a word */
+.marker {
+  background-image: linear-gradient(transparent 62%, var(--accent-soft) 62%, var(--accent-soft) 92%, transparent 92%);
+  padding-inline: 0.15em;
+  border-radius: 0.2em;
 }
 
-::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 9999px;
+/* Priority ribbons for task cards */
+.task-ribbon {
+  position: absolute;
+  inset-block: 14px;
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: 0 6px 6px 0;
+  background: var(--ribbon, var(--border-strong));
 }
 
-/* Safe-area bottom padding for mobile thumb bars */
+/* Completion check pop */
+@media (prefers-reduced-motion: no-preference) {
+  .check-pop {
+    animation: check-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .rise-in {
+    animation: rise-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .rise-in:nth-child(2) { animation-delay: 70ms; }
+  .rise-in:nth-child(3) { animation-delay: 140ms; }
+  .rise-in:nth-child(4) { animation-delay: 210ms; }
+
+  .float-slow {
+    animation: float-slow 7s ease-in-out infinite;
+  }
+}
+
+@keyframes check-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-8px) rotate(var(--tilt, 0deg)); }
+}
+
+/* Progress ring */
+.ring-track { stroke: var(--border-subtle); }
+.ring-value {
+  stroke: var(--accent-primary);
+  transition: stroke-dashoffset 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }

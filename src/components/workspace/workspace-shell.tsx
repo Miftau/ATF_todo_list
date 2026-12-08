@@ -38,6 +38,7 @@ import type {
 } from "@/lib/types";
 import type { CreateTaskInput, UpdateTaskInput } from "@/lib/db/repository";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SiteFooter } from "@/components/site-footer";
 import { NativeDialog } from "@/components/native-dialog";
 import { QuickCapture } from "./quick-capture";
 import { TaskCard } from "./task-card";
@@ -57,6 +58,33 @@ interface WorkspaceShellProps {
     groqConfigured: boolean;
     groqModel: string;
   };
+}
+
+function ProgressRing({ pct }: { pct: number }) {
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  const offset = c - (Math.min(100, Math.max(0, pct)) / 100) * c;
+  return (
+    <div className="relative h-[88px] w-[88px] shrink-0" role="img" aria-label={`${Math.round(pct)} percent of today's tasks done`}>
+      <svg viewBox="0 0 88 88" className="h-full w-full -rotate-90">
+        <circle cx="44" cy="44" r={r} fill="none" strokeWidth="9" className="ring-track" />
+        <circle
+          cx="44"
+          cy="44"
+          r={r}
+          fill="none"
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+          className="ring-value"
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center font-editorial text-xl font-semibold">
+        {Math.round(pct)}%
+      </span>
+    </div>
+  );
 }
 
 const LIST_COLORS = ["#C2532B", "#2F6B52", "#8C6D46", "#3B6998", "#7C4D8B"];
@@ -169,6 +197,15 @@ export function WorkspaceShell({
         return pRank[a.priority] - pRank[b.priority];
       });
   }, [tasks, activeView, selectedListId, priorityFilter, searchQuery]);
+
+  const dayProgress = useMemo(() => {
+    const todayStr = todayIsoDate();
+    const doneToday = tasks.filter(
+      (t) => t.completed && t.updatedAt.slice(0, 10) === todayStr
+    ).length;
+    const total = doneToday + counts.today;
+    return { doneToday, total, pct: total === 0 ? 0 : (doneToday / total) * 100 };
+  }, [tasks, counts.today]);
 
   const completedTodayMinutes = useMemo(
     () =>
@@ -452,11 +489,11 @@ export function WorkspaceShell({
               href="/"
               className="flex items-center gap-2.5 text-[var(--ink-primary)] no-underline"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-primary)] font-editorial text-base font-semibold text-white">
-                A
+              <span className="flex h-9 w-9 -rotate-6 items-center justify-center rounded-2xl bg-[var(--accent-primary)] font-editorial text-lg font-semibold text-white shadow-[var(--shadow-card)]">
+                P
               </span>
               <span className="font-editorial text-lg font-medium tracking-tight">
-                Atelier Flow
+                PROGRESS Flow
               </span>
             </Link>
           </div>
@@ -501,7 +538,7 @@ export function WorkspaceShell({
               type="button"
               onClick={() => handleChangeAiMode("full")}
               aria-pressed={aiMode === "full"}
-              title="Full AI Flow — unlocks Plan My Day & conversational Atelier Copilot"
+              title="Full AI Flow — unlocks Plan My Day & conversational PROGRESS Copilot"
               className={`flex-1 sm:flex-initial inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl px-3 py-1 transition cursor-pointer ${
                 aiMode === "full"
                   ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-2xs"
@@ -555,7 +592,7 @@ export function WorkspaceShell({
       </header>
 
       {/* Main Layout Grid */}
-      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-4 pb-28 pt-6 sm:px-6 lg:grid-cols-12 lg:pb-16">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 gap-8 px-4 pb-8 pt-6 sm:px-6 lg:grid-cols-12 lg:pb-12">
         {/* Desktop Editorial Sidebar */}
         <aside className="hidden lg:col-span-3 lg:flex lg:flex-col lg:gap-6">
           <nav aria-label="Workspace views" className="space-y-1">
@@ -660,12 +697,12 @@ export function WorkspaceShell({
         {/* Main Editorial Canvas */}
         <main className="lg:col-span-9 space-y-6">
           {/* Editorial Heading */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div className="paper rise-in flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-primary)]">
-                {greeting.salutation}, {user.name.split(" ")[0]}
+              <p className="font-hand text-2xl text-[var(--accent-primary)]">
+                {greeting.salutation}, {user.name.split(" ")[0]} ♡
               </p>
-              <h1 className="mt-1 font-editorial text-3xl sm:text-4xl font-normal tracking-tight">
+              <h1 className="mt-1 font-editorial text-3xl font-medium sm:text-4xl">
                 {activeCollection ? (
                   <span className="inline-flex items-center gap-2.5">
                     <span
@@ -676,21 +713,30 @@ export function WorkspaceShell({
                   </span>
                 ) : (
                   <>
-                    {activeView === "today" && "Today’s Deliberate Focus"}
-                    {activeView === "upcoming" && "Upcoming Horizon"}
-                    {activeView === "all" && "All Open Commitments"}
-                    {activeView === "completed" && "Completed Journal"}
+                    {activeView === "today" && "One gentle step at a time"}
+                    {activeView === "upcoming" && "Coming up"}
+                    {activeView === "all" && "Everything on your plate"}
+                    {activeView === "completed" && "Look what you've done"}
                   </>
                 )}
               </h1>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                 {aiMode === "off" &&
-                  "Manual Mode active — calm, distraction-free human workflow."}
+                  "Just you and your list. Quiet, simple, yours."}
                 {aiMode === "partial" &&
-                  "Selective AI active — use manual input or opt into AI previews whenever helpful."}
+                  "Write it your way. Ask for a hand only when you want one."}
                 {aiMode === "full" && greeting.subtitle}
               </p>
             </div>
+
+            {activeView === "today" && !activeCollection && (
+              <div className="flex items-center gap-4 sm:flex-col sm:gap-1.5">
+                <ProgressRing pct={dayProgress.pct} />
+                <p className="text-xs font-medium text-[var(--ink-secondary)]">
+                  {dayProgress.doneToday} of {dayProgress.total} done today
+                </p>
+              </div>
+            )}
 
             {aiMode === "full" && counts.allOpen > 0 && (
               <button
@@ -792,7 +838,7 @@ export function WorkspaceShell({
       {/* Mobile Thumb-Friendly Bottom Navigation */}
       <nav
         aria-label="Mobile workspace navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md pb-safe lg:hidden"
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-[1.75rem] border border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 pb-1.5 shadow-[var(--shadow-float)] backdrop-blur-xl lg:hidden"
       >
         <div className="mx-auto flex max-w-lg items-center justify-around px-2 pt-1.5">
           {[
@@ -811,9 +857,9 @@ export function WorkspaceShell({
                   setActiveView(item.id);
                   setSelectedListId(null);
                 }}
-                className={`flex min-h-[48px] min-w-[56px] flex-col items-center justify-center rounded-xl px-2 text-[11px] font-medium cursor-pointer ${
+                className={`flex min-h-[48px] min-w-[56px] flex-col items-center justify-center rounded-2xl px-2 text-[11px] font-medium cursor-pointer ${
                   active
-                    ? "text-[var(--accent-primary)]"
+                    ? "bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                     : "text-[var(--ink-secondary)]"
                 }`}
               >
@@ -848,6 +894,8 @@ export function WorkspaceShell({
           )}
         </div>
       </nav>
+
+      <SiteFooter />
 
       {/* Modals & Drawers */}
       <NativeDialog

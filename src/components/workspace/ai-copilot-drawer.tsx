@@ -33,7 +33,7 @@ export function AiCopilotDrawer({
     {
       role: "assistant",
       content:
-        "Hello! I'm Atelier Copilot, powered by Groq GPT-OSS 120B. Ask me to plan a project, prioritize your open tasks, or turn rough ideas into actionable checklists—you always choose which suggestions to add.",
+        "Hello! I'm PROGRESS Copilot, powered by Groq GPT-OSS 120B. Ask me to plan a project, prioritize your open tasks, or turn rough ideas into actionable checklists—you always choose which suggestions to add.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -115,7 +115,7 @@ export function AiCopilotDrawer({
 
   return (
     <aside
-      aria-label="Atelier AI Copilot"
+      aria-label="PROGRESS AI Copilot"
       className="fixed inset-y-0 right-0 z-40 flex w-full max-w-md flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
     >
       {/* Header */}
@@ -126,7 +126,7 @@ export function AiCopilotDrawer({
           </span>
           <div>
             <h2 className="font-editorial text-lg font-medium leading-none">
-              Atelier Copilot
+              PROGRESS Copilot
             </h2>
             <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
               Groq GPT-OSS 120B · Opt-in task proposals
@@ -263,7 +263,7 @@ export function AiCopilotDrawer({
               }
             }}
             placeholder="Ask Copilot or describe a goal..."
-            aria-label="Message Atelier Copilot"
+            aria-label="Message PROGRESS Copilot"
             className="min-h-[46px] flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
           />
           <button

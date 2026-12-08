@@ -1,4 +1,4 @@
-# Atelier Flow — Human-First, AI-Optional Task Workspace
+# PROGRESS Flow — Human-First, AI-Optional Task Workspace
 
 An editorial, mobile-friendly To-Do web application built for the **ATF Challenge** with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Neon Lakebase Postgres & Neon Auth**, and **Groq API (`openai/gpt-oss-120b`)** — packaged for one-command deployment on **Vultr Cloud Compute**.
 
@@ -9,7 +9,7 @@ An editorial, mobile-friendly To-Do web application built for the **ATF Challeng
 - **Human-First, Optional AI Philosophy**: Switch seamlessly at any moment between three working modes:
   1. **Manual Only (`AI Off`)**: Pure, distraction-free task journal with deterministic keyboard shorthands (`!urgent`, `!high`, `@tomorrow`, `#tag`, `~30m`), custom collections, subtasks, and a built-in Pomodoro Focus Timer. All AI buttons disappear completely.
   2. **Selective AI (`Partial`)**: Stay in control — click **AI Structure** on messy notes or **Suggest Steps** on complex tasks to preview draft suggestions from Groq `openai/gpt-oss-120b`, then check, uncheck, or edit only what you want to keep.
-  3. **Full AI Flow (`Full`)**: Unlocks the **"Plan My Day"** burnout-aware daily focus architect and the conversational **Atelier Copilot** drawer with 1-click task proposal cards.
+  3. **Full AI Flow (`Full`)**: Unlocks the **"Plan My Day"** burnout-aware daily focus architect and the conversational **PROGRESS Copilot** drawer with 1-click task proposal cards.
 - **Neon Auth + 1-Click Demo Login**:
   - Full Registration, Login, Password Strength validation, accessible password unmasking, Email OTP verification, and Password Reset powered by **Neon Managed Better Auth (`@neon/auth`)**.
   - **1-Click Demo Login** creates an isolated, HMAC-signed Demo Workspace pre-populated with realistic tasks and collections (with a 1-click **Reset Sample Data** option) so reviewers can test immediately without signing up.
