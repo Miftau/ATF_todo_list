@@ -37,7 +37,7 @@ export function DemoLaunchButton({
       type="button"
       onClick={launch}
       disabled={loading}
-      className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-semibold text-[var(--ink-primary)] shadow-xs transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-60 cursor-pointer ${className}`}
+      className={`btn btn-outline ${className}`}
     >
       {loading ? (
         <>
@@ -46,7 +46,7 @@ export function DemoLaunchButton({
         </>
       ) : (
         <>
-          <Play className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+          <Play className="!h-3.5 !w-3.5 fill-current" aria-hidden="true" />
           <span>{label}</span>
         </>
       )}

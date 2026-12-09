@@ -42,53 +42,44 @@ export default async function LandingPage() {
   return (
     <div className="flex min-h-svh flex-col text-[var(--ink-primary)]">
       {/* Header */}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5 text-[var(--ink-primary)] no-underline">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--accent-primary)] font-editorial text-xl font-semibold text-white shadow-[var(--shadow-card)] -rotate-6">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5">
+        <Link href="/" className="flex min-w-0 items-center gap-2 text-[var(--ink-primary)] no-underline sm:gap-2.5">
+          <span className="flex h-9 w-9 shrink-0 -rotate-6 items-center justify-center rounded-xl bg-[var(--accent-primary)] font-editorial text-lg font-semibold text-white shadow-[var(--shadow-card)] sm:h-10 sm:w-10 sm:rounded-2xl sm:text-xl">
             P
           </span>
-          <span className="font-editorial text-xl font-medium">PROGRESS Flow</span>
+          <span className="truncate font-editorial text-lg font-medium sm:text-xl">PROGRESS Flow</span>
         </Link>
 
-        <nav aria-label="Primary" className="flex items-center gap-2.5">
+        <nav aria-label="Primary" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           <ThemeToggle />
           {user ? (
-            <Link
-              href="/workspace"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--bg-canvas)] no-underline transition hover:opacity-90"
-            >
-              <span>Open my journal</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <Link href="/workspace" className="btn btn-sm btn-ink">
+              <span>Open</span>
+              <ArrowRight aria-hidden="true" />
             </Link>
           ) : (
             <>
-              <Link
-                href="/auth/sign-in"
-                className="hidden min-h-[46px] items-center rounded-full px-4 text-sm font-medium text-[var(--ink-secondary)] no-underline transition hover:text-[var(--ink-primary)] sm:inline-flex"
-              >
+              <Link href="/auth/sign-in" className="btn btn-sm btn-ghost hidden sm:inline-flex">
                 Sign in
               </Link>
-              <Link
-                href="/auth/sign-up"
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[var(--ink-primary)] px-5 text-sm font-semibold text-[var(--bg-canvas)] no-underline transition hover:opacity-90"
-              >
-                <span>Start gently</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <Link href="/auth/sign-up" className="btn btn-sm btn-ink">
+                <span>Get started</span>
+                <ArrowRight className="hidden sm:block" aria-hidden="true" />
               </Link>
             </>
           )}
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-24 pt-6 sm:px-8 sm:pt-12">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-16 pt-4 sm:px-8 sm:pb-24 sm:pt-12">
         {/* Hero */}
-        <section className="grid items-center gap-14 lg:grid-cols-12">
+        <section className="grid items-center gap-16 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
-            <p className="font-hand text-2xl text-[var(--accent-primary)] sm:text-3xl">
+            <p className="font-hand text-xl text-[var(--accent-primary)] sm:text-3xl">
               hello, you. take a breath ✿
             </p>
 
-            <h1 className="mt-3 font-editorial text-[2.6rem] leading-[1.04] font-medium sm:text-6xl lg:text-7xl">
+            <h1 className="mt-2 font-editorial text-[2.35rem] leading-[1.06] font-medium sm:mt-3 sm:text-6xl lg:text-7xl">
               A to-do list that{" "}
               <span className="relative inline-block italic text-[var(--accent-primary)]">
                 feels human.
@@ -96,48 +87,39 @@ export default async function LandingPage() {
               </span>
             </h1>
 
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-[var(--ink-secondary)]">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--ink-secondary)] sm:mt-7 sm:text-lg">
               Write things down the way you&apos;d tell a friend. Keep it entirely by hand,
               ask AI for a nudge on one task, or let it help shape your whole day.{" "}
               <span className="marker font-medium text-[var(--ink-primary)]">You choose how much.</span>
             </p>
 
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:mt-9 sm:gap-3">
               {user ? (
-                <Link
-                  href="/workspace"
-                  className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-7 text-base font-semibold text-white no-underline shadow-[var(--shadow-float)] transition hover:bg-[var(--accent-primary-hover)]"
-                >
+                <Link href="/workspace" className="btn btn-lg btn-primary">
                   <span>Continue as {user.name.split(" ")[0]}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight aria-hidden="true" />
                 </Link>
               ) : (
                 <>
-                  <Link
-                    href="/auth/sign-up"
-                    className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-7 text-base font-semibold text-white no-underline shadow-[var(--shadow-float)] transition hover:bg-[var(--accent-primary-hover)]"
-                  >
-                    <span>Create my free account</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <Link href="/auth/sign-up" className="btn btn-lg btn-primary">
+                    <span>Create free account</span>
+                    <ArrowRight aria-hidden="true" />
                   </Link>
-                  <DemoLaunchButton
-                    label="Peek inside — demo"
-                    className="!min-h-[54px] !rounded-full !px-6 !text-base"
-                  />
+                  <DemoLaunchButton label="Try the demo" className="btn-lg" />
                 </>
               )}
             </div>
 
             {!user && (
-              <p className="mt-5 flex items-center gap-2 text-sm text-[var(--ink-muted)]">
-                <Heart className="h-4 w-4 text-[var(--accent-primary)]" aria-hidden="true" />
+              <p className="mt-4 flex items-center gap-2 text-xs text-[var(--ink-muted)] sm:mt-5 sm:text-sm">
+                <Heart className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" aria-hidden="true" />
                 No card, no pressure. The demo needs no sign-up at all.
               </p>
             )}
           </div>
 
           {/* Tilted, floating preview cards */}
-          <div className="relative mx-auto w-full max-w-md lg:col-span-5" aria-hidden="true">
+          <div className="relative mx-auto w-full max-w-sm pb-10 sm:max-w-md lg:col-span-5 lg:pb-0" aria-hidden="true">
             <div
               className="paper float-slow relative z-10 p-5"
               style={{ "--tilt": "-2deg", transform: "rotate(-2deg)" } as React.CSSProperties}
@@ -177,7 +159,7 @@ export default async function LandingPage() {
             </div>
 
             <div
-              className="paper float-slow absolute -bottom-10 -right-2 z-20 w-60 p-4 sm:-right-8"
+              className="paper float-slow absolute -bottom-2 right-0 z-20 w-52 p-3.5 sm:-right-8 sm:-bottom-10 sm:w-60 sm:p-4"
               style={{ "--tilt": "3deg", transform: "rotate(3deg)", animationDelay: "-3s" } as React.CSSProperties}
             >
               <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--sage-primary)]">
@@ -201,16 +183,16 @@ export default async function LandingPage() {
         </section>
 
         {/* Three comfort levels */}
-        <section aria-labelledby="modes-heading" className="mt-32">
-          <p className="font-hand text-2xl text-[var(--sage-primary)]">your pace, your rules</p>
+        <section aria-labelledby="modes-heading" className="mt-20 sm:mt-32">
+          <p className="font-hand text-xl text-[var(--sage-primary)] sm:text-2xl">your pace, your rules</p>
           <h2
             id="modes-heading"
-            className="mt-1 max-w-2xl font-editorial text-3xl leading-tight font-medium sm:text-5xl"
+            className="mt-1 max-w-2xl font-editorial text-[1.75rem] leading-tight font-medium sm:text-5xl"
           >
             Three ways to work. Switch whenever you like.
           </h2>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="mt-7 grid gap-3.5 sm:mt-10 sm:gap-5 md:grid-cols-3">
             {[
               {
                 icon: Feather,
@@ -236,15 +218,17 @@ export default async function LandingPage() {
             ].map((m) => {
               const Icon = m.icon;
               return (
-                <div key={m.title} className="paper rise-in p-7">
+                <div key={m.title} className="paper rise-in flex items-start gap-4 p-5 md:block md:p-7">
                   <span
-                    className="flex h-12 w-12 items-center justify-center rounded-2xl"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl md:h-12 md:w-12"
                     style={{ background: m.bg, color: m.tone }}
                   >
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <h3 className="mt-5 font-editorial text-2xl font-medium">{m.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-secondary)]">{m.body}</p>
+                  <div className="min-w-0">
+                    <h3 className="font-editorial text-xl font-medium md:mt-5 md:text-2xl">{m.title}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-[var(--ink-secondary)] md:mt-2 md:text-[15px]">{m.body}</p>
+                  </div>
                 </div>
               );
             })}
@@ -252,12 +236,12 @@ export default async function LandingPage() {
         </section>
 
         {/* Closing note */}
-        <section className="paper mt-28 flex flex-col items-center gap-5 px-6 py-14 text-center">
-          <Sun className="h-8 w-8 text-[var(--amber-primary)]" aria-hidden="true" />
-          <h2 className="max-w-xl font-editorial text-3xl leading-tight font-medium sm:text-4xl">
+        <section className="paper mt-16 flex flex-col items-center gap-4 px-5 py-9 text-center sm:mt-28 sm:gap-5 sm:px-6 sm:py-14">
+          <Sun className="h-7 w-7 text-[var(--amber-primary)] sm:h-8 sm:w-8" aria-hidden="true" />
+          <h2 className="max-w-xl font-editorial text-[1.65rem] leading-tight font-medium sm:text-4xl">
             Done is lovely. <span className="italic text-[var(--accent-primary)]">Rested</span> is better.
           </h2>
-          {!user && <DemoLaunchButton label="Try the demo journal" className="!rounded-full !px-7" />}
+          {!user && <DemoLaunchButton label="Try the demo journal" />}
         </section>
       </main>
 

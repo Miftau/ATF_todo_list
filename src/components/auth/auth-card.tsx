@@ -52,7 +52,6 @@ function evaluatePasswordStrength(pwd: string): {
 export function AuthCard({
   initialMode,
   neonAuthConfigured,
-  databaseConfigured,
 }: AuthCardProps) {
   const router = useRouter();
   const formHeadingId = useId();
@@ -310,27 +309,27 @@ export function AuthCard({
   return (
     <div className="min-h-svh flex flex-col bg-[var(--bg-canvas)]">
       {/* Top minimal navigation */}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5 sm:px-8">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4 sm:px-8 sm:py-5">
         <Link
           href="/"
-          className="group inline-flex items-center gap-2.5 text-[var(--ink-primary)] no-underline"
+          className="group inline-flex items-center gap-2 text-[var(--ink-primary)] no-underline sm:gap-2.5"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--accent-primary)] font-editorial text-lg font-semibold text-white shadow-sm">
+          <span className="flex h-9 w-9 -rotate-6 items-center justify-center rounded-xl bg-[var(--accent-primary)] font-editorial text-lg font-semibold text-white shadow-sm">
             P
           </span>
-          <span className="font-editorial text-xl font-medium tracking-tight">
+          <span className="font-editorial text-lg font-medium tracking-tight sm:text-xl">
             PROGRESS Flow
           </span>
         </Link>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <ThemeToggle />
         </div>
       </header>
 
-      <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-10 px-4 py-6 sm:px-8 lg:grid-cols-12 lg:py-10">
+      <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-8 px-4 py-4 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:py-10">
         {/* Left editorial story column (desktop) */}
-        <section className="hidden lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:pr-4">
+        <section className="hidden lg:col-span-5 lg:flex lg:flex-col lg:justify-center lg:pr-4">
           <div>
             <p className="font-hand text-3xl text-[var(--accent-primary)]">welcome in ✿</p>
             <h2 className="mt-2 font-editorial text-4xl leading-[1.1] font-medium text-[var(--ink-primary)]">
@@ -363,34 +362,12 @@ export function AuthCard({
               </li>
             </ul>
           </div>
-
-          <div className="mt-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 p-4 text-xs text-[var(--ink-secondary)]">
-            <p className="font-medium text-[var(--ink-primary)]">Environment status</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--bg-surface)] px-2.5 py-1">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    databaseConfigured ? "bg-[var(--sage-primary)]" : "bg-[var(--amber-primary)]"
-                  }`}
-                />
-                {databaseConfigured ? "Neon Postgres Ready" : "DB Preview Mode"}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--bg-surface)] px-2.5 py-1">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    neonAuthConfigured ? "bg-[var(--sage-primary)]" : "bg-[var(--amber-primary)]"
-                  }`}
-                />
-                {neonAuthConfigured ? "Neon Auth Live" : "Demo Auth Ready"}
-              </span>
-            </div>
-          </div>
         </section>
 
         {/* Right authentication card */}
         <section className="lg:col-span-7">
           <div
-            className="paper rounded-[2rem] p-6 sm:p-9"
+            className="paper rounded-3xl p-5 sm:p-8"
             style={{ boxShadow: "var(--shadow-card)" }}
           >
             {/* Mode Switcher Tabs */}
@@ -398,14 +375,14 @@ export function AuthCard({
               <div
                 role="tablist"
                 aria-label="Authentication mode"
-                className="mb-6 grid grid-cols-2 rounded-2xl bg-[var(--bg-subtle)] p-1"
+                className="mb-5 grid grid-cols-2 rounded-full bg-[var(--bg-subtle)] p-1"
               >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={mode === "sign-in"}
                   onClick={() => switchMode("sign-in")}
-                  className={`min-h-[44px] rounded-xl text-sm font-medium transition cursor-pointer ${
+                  className={`h-10 rounded-full text-sm font-medium transition cursor-pointer ${
                     mode === "sign-in"
                       ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm"
                       : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -418,7 +395,7 @@ export function AuthCard({
                   role="tab"
                   aria-selected={mode === "sign-up"}
                   onClick={() => switchMode("sign-up")}
-                  className={`min-h-[44px] rounded-xl text-sm font-medium transition cursor-pointer ${
+                  className={`h-10 rounded-full text-sm font-medium transition cursor-pointer ${
                     mode === "sign-up"
                       ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm"
                       : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -718,7 +695,7 @@ export function AuthCard({
               <button
                 type="submit"
                 disabled={isSubmitting || isDemoLoading}
-                className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-60 cursor-pointer"
+                className="btn btn-primary mt-2 !w-full"
               >
                 {isSubmitting ? (
                   <>
@@ -778,7 +755,7 @@ export function AuthCard({
                   type="button"
                   onClick={handleDemoLogin}
                   disabled={isDemoLoading || isSubmitting}
-                  className="inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--ink-primary)] shadow-xs transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-60 cursor-pointer"
+                  className="btn btn-sm btn-outline self-start sm:self-center"
                 >
                   {isDemoLoading ? (
                     <>

@@ -94,6 +94,8 @@ body {
 body {
   position: relative;
   background: transparent;
+  /* Decorative blurs/tilted cards must never cause sideways scrolling on phones */
+  overflow-x: clip;
 }
 
 /* Soft paper grain over the whole page, below content */
@@ -203,30 +205,126 @@ dialog[open].editorial-modal {
 }
 
 /* ----- Signature components ----- */
+/* Layered so Tailwind utilities (rounded-*, p-*, h-*) can override them. */
+@layer components {
+  /* Tactile paper card with a soft warm shadow */
+  .paper {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
 
-/* Tactile paper card with a soft warm shadow */
-.paper {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-}
+  /* Hand-drawn feeling highlight behind a word */
+  .marker {
+    background-image: linear-gradient(transparent 62%, var(--accent-soft) 62%, var(--accent-soft) 92%, transparent 92%);
+    padding-inline: 0.15em;
+    border-radius: 0.2em;
+  }
 
-/* Hand-drawn feeling highlight behind a word */
-.marker {
-  background-image: linear-gradient(transparent 62%, var(--accent-soft) 62%, var(--accent-soft) 92%, transparent 92%);
-  padding-inline: 0.15em;
-  border-radius: 0.2em;
-}
+  /* Priority ribbons for task cards */
+  .task-ribbon {
+    position: absolute;
+    inset-block: 14px;
+    inset-inline-start: 0;
+    width: 4px;
+    border-radius: 0 6px 6px 0;
+    background: var(--ribbon, var(--border-strong));
+  }
 
-/* Priority ribbons for task cards */
-.task-ribbon {
-  position: absolute;
-  inset-block: 14px;
-  inset-inline-start: 0;
-  width: 4px;
-  border-radius: 0 6px 6px 0;
-  background: var(--ribbon, var(--border-strong));
+  /* Buttons: fixed height + horizontal padding so they hug their label */
+  .btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.125rem;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease, transform 160ms ease;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn svg {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+  }
+
+  .btn-sm {
+    height: 2.5rem;
+    padding-inline: 0.95rem;
+    font-size: 0.8125rem;
+  }
+
+  .btn-lg {
+    height: 3rem;
+    padding-inline: 1.375rem;
+    font-size: 0.9375rem;
+  }
+
+  @media (min-width: 640px) {
+    .btn-lg {
+      height: 3.25rem;
+      padding-inline: 1.75rem;
+      font-size: 1rem;
+    }
+  }
+
+  .btn-primary {
+    background: var(--accent-primary);
+    color: #fff;
+    box-shadow: 0 10px 24px -12px var(--accent-primary);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-primary-hover);
+  }
+
+  .btn-ink {
+    background: var(--ink-primary);
+    color: var(--bg-canvas);
+  }
+
+  .btn-ink:hover {
+    opacity: 0.88;
+  }
+
+  .btn-outline {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  .btn-outline:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-secondary);
+  }
+
+  .btn-ghost:hover {
+    color: var(--ink-primary);
+  }
 }
 
 /* Completion check pop */

@@ -484,7 +484,7 @@ export function WorkspaceShell({
 
       {/* Top Sticky Bar */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
           <div className="flex items-center gap-2.5">
             <Link
               href="/"
@@ -503,21 +503,21 @@ export function WorkspaceShell({
           <div
             role="group"
             aria-label="AI assistance level"
-            className="order-3 flex w-full items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1 text-xs font-medium sm:order-2 sm:w-auto"
+            className="order-3 flex w-full items-center justify-between rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-1 text-[11px] font-medium sm:order-2 sm:w-auto sm:text-xs"
           >
             <button
               type="button"
               onClick={() => handleChangeAiMode("off")}
               aria-pressed={aiMode === "off"}
               title="100% Manual Mode — hides all AI buttons for pure distraction-free work"
-              className={`flex-1 sm:flex-initial inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl px-3 py-1 transition cursor-pointer ${
+              className={`flex-1 sm:flex-initial inline-flex h-8 items-center justify-center gap-1 rounded-full px-2.5 transition cursor-pointer sm:h-9 sm:gap-1.5 sm:px-3.5 ${
                 aiMode === "off"
                   ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-2xs"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
-              <Feather className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Manual Only</span>
+              <Feather className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Manual</span>
             </button>
 
             <button
@@ -525,13 +525,13 @@ export function WorkspaceShell({
               onClick={() => handleChangeAiMode("partial")}
               aria-pressed={aiMode === "partial"}
               title="Selective AI — shows non-intrusive opt-in Structure & Subtask previews"
-              className={`flex-1 sm:flex-initial inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl px-3 py-1 transition cursor-pointer ${
+              className={`flex-1 sm:flex-initial inline-flex h-8 items-center justify-center gap-1 rounded-full px-2.5 transition cursor-pointer sm:h-9 sm:gap-1.5 sm:px-3.5 ${
                 aiMode === "partial"
                   ? "bg-[var(--bg-surface)] text-[var(--sage-primary)] shadow-2xs"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Selective AI</span>
             </button>
 
@@ -540,13 +540,13 @@ export function WorkspaceShell({
               onClick={() => handleChangeAiMode("full")}
               aria-pressed={aiMode === "full"}
               title="Full AI Flow — unlocks Plan My Day & conversational PROGRESS Copilot"
-              className={`flex-1 sm:flex-initial inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl px-3 py-1 transition cursor-pointer ${
+              className={`flex-1 sm:flex-initial inline-flex h-8 items-center justify-center gap-1 rounded-full px-2.5 transition cursor-pointer sm:h-9 sm:gap-1.5 sm:px-3.5 ${
                 aiMode === "full"
                   ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-2xs"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
-              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Full AI</span>
             </button>
           </div>
@@ -583,7 +583,7 @@ export function WorkspaceShell({
               onClick={handleSignOut}
               title={`Sign out (${user.name})`}
               aria-label="Sign out"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] cursor-pointer"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span className="hidden md:inline">Sign Out</span>
@@ -682,23 +682,13 @@ export function WorkspaceShell({
                 </p>
               </div>
             </div>
-            <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] text-[var(--ink-muted)]">
-              <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5">
-                {capabilities.databaseConfigured ? "Neon DB" : "Local Memory"}
-              </span>
-              {aiMode !== "off" && (
-                <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5">
-                  {capabilities.groqConfigured ? "GPT-OSS 120B Live" : "Heuristic AI"}
-                </span>
-              )}
-            </div>
           </div>
         </aside>
 
         {/* Main Editorial Canvas */}
         <main className="lg:col-span-9 space-y-6">
           {/* Editorial Heading */}
-          <div className="paper rise-in flex flex-col gap-5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="paper rise-in flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div>
               <p className="font-hand text-2xl text-[var(--accent-primary)]">
                 {greeting.salutation}, {user.name.split(" ")[0]} ♡
@@ -743,10 +733,10 @@ export function WorkspaceShell({
               <button
                 type="button"
                 onClick={() => setDailyPlanOpen(true)}
-                className="inline-flex sm:hidden min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[var(--accent-primary)]/40 bg-[var(--accent-soft)] px-4 text-xs font-semibold text-[var(--accent-primary)] cursor-pointer"
+                className="btn btn-sm self-start sm:hidden !border-[var(--accent-primary)]/40 !bg-[var(--accent-soft)] !text-[var(--accent-primary)]"
               >
                 <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Plan My Day with AI</span>
+                <span>Plan My Day</span>
               </button>
             )}
           </div>
@@ -803,7 +793,7 @@ export function WorkspaceShell({
 
           {/* Tasks List */}
           {visibleTasks.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/60 px-6 py-14 text-center">
+            <div className="rounded-3xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/60 px-5 py-9 text-center sm:py-12">
               <p className="font-editorial text-2xl text-[var(--ink-primary)]">
                 {activeView === "completed"
                   ? "No completed tasks yet"

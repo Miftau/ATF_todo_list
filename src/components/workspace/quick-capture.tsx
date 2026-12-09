@@ -193,20 +193,20 @@ export function QuickCapture({
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:justify-start">
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
               aria-expanded={expanded}
               title="Manual task details (list, priority, date, duration)"
-              className={`inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition cursor-pointer ${
+              className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition cursor-pointer ${
                 expanded
                   ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
               }`}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden md:inline">Details</span>
+              <span>Details</span>
             </button>
 
             {aiMode !== "off" && (
@@ -215,7 +215,7 @@ export function QuickCapture({
                 onClick={handleAiParse}
                 disabled={!rawText.trim() || isAiParsing || isSaving}
                 title="Preview structured task suggestions with Groq GPT-OSS 120B (you approve before saving)"
-                className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-[var(--sage-primary)]/40 bg-[var(--sage-soft)] px-3.5 text-xs font-semibold text-[var(--sage-primary)] transition hover:border-[var(--sage-primary)] disabled:opacity-45 cursor-pointer"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[var(--sage-primary)]/40 bg-[var(--sage-soft)] px-3.5 text-xs font-semibold text-[var(--sage-primary)] transition hover:border-[var(--sage-primary)] disabled:opacity-45 cursor-pointer"
               >
                 {isAiParsing ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -229,7 +229,7 @@ export function QuickCapture({
             <button
               type="submit"
               disabled={!rawText.trim() || isSaving}
-              className="inline-flex min-h-[46px] flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 text-xs sm:text-sm font-semibold text-white shadow-2xs transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-45 cursor-pointer"
+              className="btn btn-sm btn-primary !px-4"
             >
               {isSaving ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

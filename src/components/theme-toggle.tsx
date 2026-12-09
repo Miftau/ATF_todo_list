@@ -34,7 +34,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggleTheme}
       aria-label={mounted && theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       title={mounted && theme === "dark" ? "Switch to warm paper theme" : "Switch to obsidian theme"}
-      className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] cursor-pointer ${className}`}
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] cursor-pointer ${className}`}
     >
       {mounted && theme === "dark" ? (
         <Sun className="h-4 w-4 text-[var(--amber-primary)]" aria-hidden="true" />
