@@ -9,3 +9,5 @@ node_modules
 npm-debug.log*
 README.md
 DEPLOYMENT_VULTR.md
+.next-test
+test-results

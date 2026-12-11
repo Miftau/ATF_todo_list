@@ -52,6 +52,7 @@ function evaluatePasswordStrength(pwd: string): {
 export function AuthCard({
   initialMode,
   neonAuthConfigured,
+  databaseConfigured,
 }: AuthCardProps) {
   const router = useRouter();
   const formHeadingId = useId();
@@ -96,7 +97,7 @@ export function AuthCard({
       }
     }
     if (field === "otp" && (mode === "verify-otp" || (mode === "forgot-password" && bannerSuccess))) {
-      if (value.trim().length < 4) return "Enter the verification code sent to your email.";
+      if (!/^\d{6}$/.test(value.trim())) return "Enter the six-digit code from your email.";
     }
     return "";
   }
@@ -109,9 +110,28 @@ export function AuthCard({
 
   function switchMode(nextMode: AuthViewMode) {
     setMode(nextMode);
+    setOtp("");
     setFieldErrors({});
     setBannerError(null);
     setBannerSuccess(null);
+  }
+
+  async function requestVerificationCode() {
+    switchMode("verify-otp");
+    setIsSubmitting(true);
+    try {
+      const { error } = await authClient.emailOtp.sendVerificationOtp({
+        email: email.trim(),
+        type: "email-verification",
+      });
+      if (error) throw new Error(error.message || "Could not send a code. Please try again.");
+      setBannerSuccess(`Verification code sent to ${email.trim()}.`);
+    } catch (err) {
+      setBannerError(err instanceof Error ? err.message : "Could not send a code. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+      otpRef.current?.focus();
+    }
   }
 
   async function handleDemoLogin() {
@@ -173,37 +193,34 @@ export function AuthCard({
       return;
     }
 
+    if (!databaseConfigured && (mode === "sign-in" || mode === "sign-up")) {
+      setBannerError("Account workspaces are unavailable until the server database is configured.");
+      return;
+    }
     setIsSubmitting(true);
     try {
       if (mode === "sign-in") {
         // Clear any leftover demo cookie first so real session takes priority cleanly
         await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => {});
 
-        const { error } = await authClient.signIn.email({
+        const { data, error } = await authClient.signIn.email({
           email: email.trim(),
           password,
           rememberMe,
         });
 
         if (error) {
-          if (
-            error.code === "EMAIL_NOT_VERIFIED" ||
-            error.message?.toLowerCase().includes("verify")
-          ) {
-            await authClient.emailOtp
-              .sendVerificationOtp({
-                email: email.trim(),
-                type: "email-verification",
-              })
-              .catch(() => {});
-            setMode("verify-otp");
-            setBannerSuccess("We sent a verification code to your email address.");
-            setIsSubmitting(false);
+          if (error.code === "EMAIL_NOT_VERIFIED") {
+            await requestVerificationCode();
             return;
           }
           throw new Error(error.message || "Invalid email or password. Please check and try again.");
         }
 
+        if (!data?.user?.emailVerified) {
+          await requestVerificationCode();
+          return;
+        }
         router.push("/workspace");
         router.refresh();
         return;
@@ -222,19 +239,8 @@ export function AuthCard({
           throw new Error(error.message || "Could not create account. This email may already be registered.");
         }
 
-        // If branch requires email verification before creating a session token
-        if (data?.user && !data.token && !data.user.emailVerified) {
-          await authClient.emailOtp
-            .sendVerificationOtp({
-              email: email.trim(),
-              type: "email-verification",
-            })
-            .catch(() => {});
-          setMode("verify-otp");
-          setBannerSuccess(
-            "Account created! Enter the verification code sent to your email to finish signing in."
-          );
-          setIsSubmitting(false);
+        if (!data?.user?.emailVerified) {
+          await requestVerificationCode();
           return;
         }
 
@@ -251,10 +257,12 @@ export function AuthCard({
         if (error) {
           throw new Error(error.message || "Invalid or expired verification code.");
         }
-        // Now sign in or enter workspace
-        await authClient.signIn
-          .email({ email: email.trim(), password })
-          .catch(() => {});
+        const login = await authClient.signIn.email({ email: email.trim(), password, rememberMe }).catch(() => null);
+        if (!login?.data?.user?.emailVerified) {
+          switchMode("sign-in");
+          setPassword("");
+          throw new Error("Email verified. Please sign in to open your workspace.");
+        }
         router.push("/workspace");
         router.refresh();
         return;
@@ -263,9 +271,8 @@ export function AuthCard({
       if (mode === "forgot-password") {
         if (!bannerSuccess) {
           // Step 1: Request OTP code
-          const { error } = await authClient.emailOtp.sendVerificationOtp({
+          const { error } = await authClient.emailOtp.requestPasswordReset({
             email: email.trim(),
-            type: "forget-password",
           });
           if (error) {
             throw new Error(error.message || "Could not send password reset code.");
@@ -301,6 +308,11 @@ export function AuthCard({
         }
       }
     } catch (err) {
+      const failure = err as { code?: string; error?: { code?: string } } | null;
+      if (mode === "sign-in" && (failure?.error?.code ?? failure?.code) === "EMAIL_NOT_VERIFIED") {
+        await requestVerificationCode();
+        return;
+      }
       setBannerError(err instanceof Error ? err.message : "Authentication failed.");
       setIsSubmitting(false);
     }
@@ -423,7 +435,7 @@ export function AuthCard({
                 {mode === "forgot-password" &&
                   "We will send a one-time verification code to help you set a new password."}
                 {mode === "verify-otp" &&
-                  `Enter the verification code sent to ${email || "your inbox"}.`}
+                  `Use the six-digit code from your email to finish signing in.`}
               </p>
             </div>
 
@@ -507,6 +519,7 @@ export function AuthCard({
                   spellCheck={false}
                   enterKeyHint="next"
                   value={email}
+                  readOnly={mode === "verify-otp" || (mode === "forgot-password" && Boolean(bannerSuccess))}
                   onChange={(e) => {
                     setEmail(e.target.value);
                     setTouched((prev) => ({ ...prev, email: true }));
@@ -557,6 +570,12 @@ export function AuthCard({
                     placeholder="123456"
                     className="font-mono-code min-h-[48px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2.5 tracking-widest text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]"
                   />
+                  {mode === "verify-otp" && (
+                    <button type="button" disabled={isSubmitting} onClick={requestVerificationCode}
+                      className="self-start text-sm font-medium text-[var(--accent-primary)] underline">
+                      Resend verification code
+                    </button>
+                  )}
                   <p id="auth-otp-hint" className="text-xs text-[var(--ink-muted)]">
                     {fieldErrors.otp ? (
                       <span className="font-medium text-[var(--danger-primary)]">

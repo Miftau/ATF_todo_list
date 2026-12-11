@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import {
+  getSharedLists,
   getUserPreferences,
   listUserTaskLists,
   listUserTasks,
@@ -23,10 +24,11 @@ export default async function WorkspacePage() {
     await seedDemoWorkspace(user.id, false);
   }
 
-  const [tasks, lists, preferences] = await Promise.all([
+  const [tasks, lists, preferences, sharedLists] = await Promise.all([
     listUserTasks(user.id),
     listUserTaskLists(user.id),
     getUserPreferences(user.id),
+    user.isDemo ? [] : getSharedLists(user.email),
   ]);
 
   return (
@@ -34,6 +36,7 @@ export default async function WorkspacePage() {
       user={user}
       initialTasks={tasks}
       initialLists={lists}
+      sharedLists={sharedLists}
       initialPreferences={preferences}
       capabilities={{
         databaseConfigured: isDatabaseConfigured(),

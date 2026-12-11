@@ -4,7 +4,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { createTaskList, listUserTaskLists } from "@/lib/db/repository";
 
 const createListSchema = z.object({
-  name: z.string().min(1).max(60),
+  name: z.string().trim().min(1).max(60),
   color: z.string().max(24).optional(),
   icon: z.string().max(24).optional(),
 });

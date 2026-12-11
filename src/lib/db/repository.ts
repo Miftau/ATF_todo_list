@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { ensureDatabaseSchema, getDb, isDatabaseConfigured } from "./index";
-import { subtasks, taskLists, tasks, userPreferences } from "./schema";
+import { listShares, subtasks, taskLists, tasks, userPreferences } from "./schema";
 import { buildDemoSeedData } from "./demo-seed";
 import type {
   AiMode,
@@ -23,7 +23,10 @@ declare global {
   var __atfMemoryStore: MemoryStore | undefined;
 }
 
-function getMemoryStore(): MemoryStore {
+function getMemoryStore(userId: string): MemoryStore {
+  if (!userId.startsWith("demo_")) {
+    throw new Error("Configure DATABASE_URL to store registered users’ lists.");
+  }
   if (!globalThis.__atfMemoryStore) {
     globalThis.__atfMemoryStore = {
       preferences: new Map(),
@@ -36,7 +39,7 @@ function getMemoryStore(): MemoryStore {
 
 export async function getUserPreferences(userId: string): Promise<UserPreferences> {
   if (!isDatabaseConfigured()) {
-    const store = getMemoryStore();
+    const store = getMemoryStore(userId);
     return (
       store.preferences.get(userId) ?? {
         userId,
@@ -81,7 +84,7 @@ export async function upsertUserPreferences(
   };
 
   if (!isDatabaseConfigured()) {
-    getMemoryStore().preferences.set(userId, next);
+    getMemoryStore(userId).preferences.set(userId, next);
     return next;
   }
 
@@ -109,16 +112,7 @@ export async function upsertUserPreferences(
 
 export async function listUserTaskLists(userId: string): Promise<TaskList[]> {
   if (!isDatabaseConfigured()) {
-    const store = getMemoryStore();
-    const existing = store.lists.get(userId);
-    if (existing && existing.length > 0) return existing;
-    const defaults: TaskList[] = [
-      { id: randomUUID(), userId, name: "Work & Projects", color: "#C85A32", icon: "layers", position: 0 },
-      { id: randomUUID(), userId, name: "Deep Work", color: "#3F6E58", icon: "compass", position: 1 },
-      { id: randomUUID(), userId, name: "Personal", color: "#8C6D46", icon: "sun", position: 2 },
-    ];
-    store.lists.set(userId, defaults);
-    return defaults;
+    return getMemoryStore(userId).lists.get(userId) ?? [];
   }
 
   await ensureDatabaseSchema();
@@ -131,22 +125,13 @@ export async function listUserTaskLists(userId: string): Promise<TaskList[]> {
       color: taskLists.color,
       icon: taskLists.icon,
       position: taskLists.position,
+      taskOrder: taskLists.taskOrder,
     })
     .from(taskLists)
     .where(eq(taskLists.userId, userId))
     .orderBy(asc(taskLists.position), asc(taskLists.createdAt));
 
-  if (rows.length > 0) return rows;
-
-  // Initialize default lists for a brand-new real user
-  const starterLists: TaskList[] = [
-    { id: randomUUID(), userId, name: "Work & Projects", color: "#C85A32", icon: "layers", position: 0 },
-    { id: randomUUID(), userId, name: "Deep Work", color: "#3F6E58", icon: "compass", position: 1 },
-    { id: randomUUID(), userId, name: "Personal", color: "#8C6D46", icon: "sun", position: 2 },
-  ];
-
-  await db.insert(taskLists).values(starterLists);
-  return starterLists;
+  return rows;
 }
 
 export async function createTaskList(
@@ -164,7 +149,7 @@ export async function createTaskList(
   };
 
   if (!isDatabaseConfigured()) {
-    const store = getMemoryStore();
+    const store = getMemoryStore(userId);
     store.lists.set(userId, [...currentLists, newList]);
     return newList;
   }
@@ -175,9 +160,64 @@ export async function createTaskList(
   return newList;
 }
 
+export async function updateTaskList(userId: string, listId: string, changes: { name?: string; taskOrder?: string[] }) {
+  if (!isDatabaseConfigured()) {
+    const lists = getMemoryStore(userId).lists.get(userId) ?? [];
+    const index = lists.findIndex(list => list.id === listId);
+    if (index < 0) return null;
+    lists[index] = { ...lists[index], ...changes };
+    return lists[index];
+  }
+  await ensureDatabaseSchema();
+  const [list] = await getDb().update(taskLists).set(changes)
+    .where(and(eq(taskLists.userId, userId), eq(taskLists.id, listId))).returning();
+  return list ?? null;
+}
+
+export async function shareTaskList(userId: string, listId: string, email: string) {
+  await ensureDatabaseSchema();
+  const db = getDb();
+  const [owned] = await db.select({ id: taskLists.id }).from(taskLists)
+    .where(and(eq(taskLists.id, listId), eq(taskLists.userId, userId)));
+  if (!owned) return false;
+  await db.insert(listShares).values({ listId, email }).onConflictDoNothing();
+  return true;
+}
+
+export async function getSharedLists(email: string) {
+  if (!isDatabaseConfigured()) return [];
+  await ensureDatabaseSchema();
+  return getDb().select({ id: taskLists.id, name: taskLists.name }).from(listShares)
+    .innerJoin(taskLists, eq(taskLists.id, listShares.listId))
+    .where(eq(listShares.email, email.toLowerCase())).orderBy(asc(taskLists.name));
+}
+
+export async function getSharedItems(email: string, listId: string) {
+  await ensureDatabaseSchema();
+  return getDb().select({ id: tasks.id, title: tasks.title, completed: tasks.completed, dueDate: tasks.dueDate })
+    .from(listShares).innerJoin(taskLists, eq(listShares.listId, taskLists.id))
+    .innerJoin(tasks, and(eq(tasks.listId, taskLists.id), eq(tasks.userId, taskLists.userId)))
+    .where(and(eq(listShares.email, email.toLowerCase()), eq(listShares.listId, listId)))
+    .orderBy(asc(tasks.completed), desc(tasks.createdAt));
+}
+
+export async function clearCompleted(userId: string, listId: string) {
+  if (!isDatabaseConfigured()) {
+    const store = getMemoryStore(userId);
+    const items = store.tasks.get(userId) ?? [];
+    store.tasks.set(userId, items.filter(t => !(t.listId === listId && t.completed)));
+    return items.filter(t => t.listId === listId && t.completed).map(t => t.id);
+  }
+  await ensureDatabaseSchema();
+  const removed = await getDb().delete(tasks)
+    .where(and(eq(tasks.userId, userId), eq(tasks.listId, listId), eq(tasks.completed, true)))
+    .returning({ id: tasks.id });
+  return removed.map(t => t.id);
+}
+
 export async function deleteTaskList(userId: string, listId: string): Promise<boolean> {
   if (!isDatabaseConfigured()) {
-    const store = getMemoryStore();
+    const store = getMemoryStore(userId);
     const lists = store.lists.get(userId) ?? [];
     store.lists.set(
       userId,
@@ -205,7 +245,7 @@ export async function deleteTaskList(userId: string, listId: string): Promise<bo
 
 export async function listUserTasks(userId: string): Promise<Task[]> {
   if (!isDatabaseConfigured()) {
-    return getMemoryStore().tasks.get(userId) ?? [];
+    return getMemoryStore(userId).tasks.get(userId) ?? [];
   }
 
   await ensureDatabaseSchema();
@@ -285,7 +325,14 @@ export interface CreateTaskInput {
   subtasks?: Array<{ title: string; completed?: boolean }>;
 }
 
+async function requireOwnedList(userId: string, listId: string) {
+  if (!(await listUserTaskLists(userId)).some(list => list.id === listId)) {
+    throw new Error("Collection not found.");
+  }
+}
+
 export async function createTask(userId: string, input: CreateTaskInput): Promise<Task> {
+  if (input.listId != null) await requireOwnedList(userId, input.listId);
   const now = new Date();
   const taskId = randomUUID();
   const cleanSubtasks: Subtask[] = (input.subtasks ?? [])
@@ -317,7 +364,7 @@ export async function createTask(userId: string, input: CreateTaskInput): Promis
   };
 
   if (!isDatabaseConfigured()) {
-    const store = getMemoryStore();
+    const store = getMemoryStore(userId);
     const existing = store.tasks.get(userId) ?? [];
     store.tasks.set(userId, [newTask, ...existing]);
     return newTask;
@@ -376,8 +423,9 @@ export async function updateTask(
   taskId: string,
   updates: UpdateTaskInput
 ): Promise<Task | null> {
+  if (updates.listId != null) await requireOwnedList(userId, updates.listId);
   if (!isDatabaseConfigured()) {
-    const store = getMemoryStore();
+    const store = getMemoryStore(userId);
     const list = store.tasks.get(userId) ?? [];
     const idx = list.findIndex((t) => t.id === taskId);
     if (idx === -1) return null;
@@ -481,7 +529,7 @@ export async function updateTask(
 
 export async function deleteTask(userId: string, taskId: string): Promise<boolean> {
   if (!isDatabaseConfigured()) {
-    const store = getMemoryStore();
+    const store = getMemoryStore(userId);
     const list = store.tasks.get(userId) ?? [];
     store.tasks.set(
       userId,
@@ -503,7 +551,7 @@ export async function seedDemoWorkspace(userId: string, reset = false): Promise<
   const seed = buildDemoSeedData();
 
   if (!isDatabaseConfigured()) {
-    const store = getMemoryStore();
+    const store = getMemoryStore(userId);
     if (!reset && (store.tasks.get(userId)?.length ?? 0) > 0) return;
 
     const listMap = new Map<string, string>();

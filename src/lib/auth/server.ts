@@ -1,9 +1,7 @@
+import { randomBytes } from "node:crypto";
 import { createNeonAuth } from "@neon/auth/next/server";
 
-const BUILD_FALLBACK_AUTH_URL =
-  "https://ep-placeholder.neonauth.us-east-2.aws.neon.tech/neondb/auth";
-const BUILD_FALLBACK_SECRET =
-  "atelier-flow-dev-fallback-cookie-secret-minimum-32-chars";
+const ephemeralSecret = randomBytes(32).toString("hex");
 
 export function isNeonAuthConfigured(): boolean {
   const url = process.env.NEON_AUTH_BASE_URL?.trim();
@@ -17,16 +15,21 @@ export function getEffectiveCookieSecret(): string {
   if (secret && secret.length >= 32 && !secret.startsWith("replace-with-")) {
     return secret;
   }
-  return BUILD_FALLBACK_SECRET;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Set NEON_AUTH_COOKIE_SECRET to a random secret of at least 32 characters.");
+  }
+  return ephemeralSecret;
 }
 
-export const auth = createNeonAuth({
-  baseUrl: isNeonAuthConfigured()
-    ? process.env.NEON_AUTH_BASE_URL!.trim()
-    : BUILD_FALLBACK_AUTH_URL,
-  cookies: {
-    secret: getEffectiveCookieSecret(),
-    sessionDataTtl: 300,
-  },
-  logLevel: "warn",
-});
+let auth: ReturnType<typeof createNeonAuth> | undefined;
+
+export function getAuth() {
+  if (!auth) {
+    auth = createNeonAuth({
+      baseUrl: process.env.NEON_AUTH_BASE_URL!.trim(),
+      cookies: { secret: getEffectiveCookieSecret(), sessionDataTtl: 300 },
+      logLevel: "warn",
+    });
+  }
+  return auth;
+}

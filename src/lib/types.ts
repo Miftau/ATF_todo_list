@@ -13,6 +13,7 @@ export interface Subtask {
 }
 
 export interface TaskList {
+  taskOrder?: string[];
   id: string;
   userId: string;
   name: string;

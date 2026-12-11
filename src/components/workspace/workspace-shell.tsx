@@ -52,6 +52,7 @@ interface WorkspaceShellProps {
   user: UserIdentity;
   initialTasks: Task[];
   initialLists: TaskList[];
+  sharedLists: Array<{ id: string; name: string }>;
   initialPreferences: UserPreferences;
   capabilities: {
     databaseConfigured: boolean;
@@ -94,6 +95,7 @@ export function WorkspaceShell({
   user,
   initialTasks,
   initialLists,
+  sharedLists,
   initialPreferences,
   capabilities,
 }: WorkspaceShellProps) {
@@ -115,6 +117,9 @@ export function WorkspaceShell({
   const [copilotOpen, setCopilotOpen] = useState(false);
   const [mobileCollectionsOpen, setMobileCollectionsOpen] = useState(false);
 
+  const [listFilter, setListFilter] = useState<"All" | "Open" | "Done">("All");
+  const [listMessage, setListMessage] = useState("");
+  const [savingList, setSavingList] = useState(false);
   const [newListName, setNewListName] = useState("");
   const [newListColor, setNewListColor] = useState(LIST_COLORS[0]);
   const [resettingDemo, setResettingDemo] = useState(false);
@@ -152,15 +157,15 @@ export function WorkspaceShell({
     const todayStr = todayIsoDate();
     const q = searchQuery.trim().toLowerCase();
 
+    const order = selectedListId ? listById.get(selectedListId)?.taskOrder ?? [] : [];
+    const ranks = new Map(order.map((id, index) => [id, index]));
     return tasks
       .filter((t) => {
         if (selectedListId) {
           if (t.listId !== selectedListId) return false;
-          if (activeView === "completed") return t.completed;
-          return !t.completed;
-        }
-
-        if (activeView === "completed") {
+          if (listFilter === "Open" && t.completed) return false;
+          if (listFilter === "Done" && !t.completed) return false;
+        } else if (activeView === "completed") {
           if (!t.completed) return false;
         } else {
           if (t.completed) return false;
@@ -185,6 +190,9 @@ export function WorkspaceShell({
         return true;
       })
       .sort((a, b) => {
+        if (selectedListId) {
+          return (ranks.get(a.id) ?? Infinity) - (ranks.get(b.id) ?? Infinity) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id);
+        }
         if (activeView === "upcoming" && a.dueDate && b.dueDate) {
           return a.dueDate.localeCompare(b.dueDate);
         }
@@ -197,7 +205,7 @@ export function WorkspaceShell({
         if (a.pinnedToday !== b.pinnedToday) return a.pinnedToday ? -1 : 1;
         return pRank[a.priority] - pRank[b.priority];
       });
-  }, [tasks, activeView, selectedListId, priorityFilter, searchQuery]);
+  }, [tasks, activeView, selectedListId, priorityFilter, searchQuery, listFilter, listById]);
 
   const dayProgress = useMemo(() => {
     const todayStr = todayIsoDate();
@@ -317,12 +325,20 @@ export function WorkspaceShell({
   }
 
   async function handleDeleteList(listId: string) {
+    const list = listById.get(listId);
+    if (!list || !window.confirm(`Delete “${list.name}”? Its tasks will stay in your workspace.`)) return;
+    try {
+      const res = await fetch(`/api/lists/${listId}`, { method: "DELETE" });
+      if (!res.ok) throw new Error();
+    } catch {
+      window.alert("Could not delete this collection. Please try again.");
+      return;
+    }
     setLists((prev) => prev.filter((l) => l.id !== listId));
     if (selectedListId === listId) setSelectedListId(null);
     setTasks((prev) =>
       prev.map((t) => (t.listId === listId ? { ...t, listId: null } : t))
     );
-    await fetch(`/api/lists/${listId}`, { method: "DELETE" });
   }
 
   async function handleResetDemo() {
@@ -339,16 +355,61 @@ export function WorkspaceShell({
   }
 
   async function handleSignOut() {
-    if (user.isDemo) {
-      await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => {});
-    } else {
-      await authClient.signOut().catch(() => {});
+    try {
+      if (user.isDemo) {
+        const res = await fetch("/api/demo-auth", { method: "DELETE" });
+        if (!res.ok) throw new Error();
+      } else {
+        const result = await authClient.signOut();
+        if (result.error) throw new Error();
+      }
+    } catch {
+      window.alert("Sign-out failed. Please try again.");
+      return;
     }
-    router.push("/");
+    router.replace("/auth/sign-in");
     router.refresh();
   }
 
   const activeCollection = selectedListId ? listById.get(selectedListId) : null;
+
+  async function changeCollection(change: Record<string, unknown>) {
+    if (!activeCollection || savingList) return;
+    setSavingList(true);
+    setListMessage("");
+    try {
+      const res = await fetch(`/api/lists/${activeCollection.id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not update the collection.");
+      if (data.list) setLists(prev => prev.map(list => list.id === data.list.id ? data.list : list));
+      if (data.removed) {
+        const removed = new Set<string>(data.removed);
+        setTasks(prev => prev.filter(task => !removed.has(task.id)));
+      }
+      if (change.action === "share") setListMessage(`Shared with ${change.email}. They can view it in their workspace.`);
+    } catch (err) {
+      setListMessage(err instanceof Error ? err.message : "Could not update the collection.");
+    } finally {
+      setSavingList(false);
+    }
+  }
+
+  function reorderTask(source: string, target: string) {
+    if (!activeCollection || source === target) return;
+    const items = tasks.filter(t => t.listId === activeCollection.id);
+    const ranks = new Map(activeCollection.taskOrder?.map((id, i) => [id, i]));
+    items.sort((a, b) => (ranks.get(a.id) ?? Infinity) - (ranks.get(b.id) ?? Infinity)
+      || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+    const ids = items.map(t => t.id);
+    const from = ids.indexOf(source);
+    const to = ids.indexOf(target);
+    if (from < 0 || to < 0) return;
+    ids.splice(from, 1);
+    ids.splice(to, 0, source);
+    void changeCollection({ action: "order", taskOrder: ids });
+  }
 
   function renderCollectionsPanel() {
     return (
@@ -370,6 +431,8 @@ export function WorkspaceShell({
                 <button
                   type="button"
                   onClick={() => {
+                    setListMessage("");
+                    setListFilter("All");
                     setSelectedListId(isSelected ? null : l.id);
                     if (activeView === "completed") setActiveView("all");
                     setMobileCollectionsOpen(false);
@@ -402,6 +465,11 @@ export function WorkspaceShell({
           })}
         </ul>
 
+        {sharedLists.length > 0 && (
+          <section className="space-y-1 px-2"><h2 className="text-sm font-semibold">Shared with you</h2>
+            {sharedLists.map(list => <Link key={list.id} href={`/shared/${list.id}`} className="block underline">{list.name}</Link>)}
+          </section>
+        )}
         {/* Add Collection Mini Form */}
         <form onSubmit={handleCreateList} className="mt-3 space-y-2 px-1 pt-2">
           <div className="flex items-center gap-1.5">
@@ -741,13 +809,37 @@ export function WorkspaceShell({
             )}
           </div>
 
+          {activeCollection && (
+            <section aria-label="Collection controls" className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                {(["All", "Open", "Done"] as const).map(filter => (
+                  <button key={filter} type="button" className="btn btn-sm aria-pressed:underline" aria-pressed={filter === listFilter}
+                    onClick={() => setListFilter(filter)}>{filter}</button>
+                ))}
+                <button type="button" className="btn btn-sm" disabled={savingList} onClick={() => {
+                  const name = window.prompt("Collection name (up to 60 characters)", activeCollection.name)?.trim();
+                  if (name) void changeCollection({ action: "rename", name });
+                }}>Rename</button>
+                <button type="button" className="btn btn-sm" disabled={savingList || !tasks.some(t => t.listId === selectedListId && t.completed)}
+                  onClick={() => {
+                    if (window.confirm(`Delete all completed items in “${activeCollection.name}”?`)) void changeCollection({ action: "clear-completed" });
+                  }}>Clear completed</button>
+                {!user.isDemo && <button type="button" className="btn btn-sm" disabled={savingList} onClick={() => {
+                  const email = window.prompt("Share view-only access with this email address")?.trim();
+                  if (email) void changeCollection({ action: "share", email });
+                }}>Share</button>}
+              </div>
+              <p role="status" className="text-sm">{listMessage}</p>
+            </section>
+          )}
           {/* Quick Capture Bar */}
           {activeView !== "completed" && (
             <QuickCapture
+              key={selectedListId ?? activeView}
               aiMode={aiMode}
               lists={lists}
               defaultListId={selectedListId}
-              defaultPinToday={activeView === "today"}
+              defaultPinToday={!selectedListId && activeView === "today"}
               onCreateTask={handleCreateTask}
               onCreateBatch={handleCreateBatch}
             />
@@ -809,9 +901,21 @@ export function WorkspaceShell({
             </div>
           ) : (
             <div className="space-y-3">
-              {visibleTasks.map((task) => (
-                <TaskCard
-                  key={task.id}
+              {visibleTasks.map((task, index) => (
+                <div key={task.id} onDragOver={activeCollection ? e => e.preventDefault() : undefined}
+                  onDrop={activeCollection ? e => {
+                    e.preventDefault();
+                    reorderTask(e.dataTransfer.getData("text/plain"), task.id);
+                  } : undefined}>
+                  {activeCollection && <div className="flex items-center gap-2 pb-1 text-xs">
+                    <span draggable={!savingList} onDragStart={e => e.dataTransfer.setData("text/plain", task.id)}
+                      className="cursor-grab px-2" title="Drag to reorder">⠿ Drag</span>
+                    <button type="button" disabled={savingList || index === 0} aria-label={`Move ${task.title} up`}
+                      onClick={() => reorderTask(task.id, visibleTasks[index - 1].id)}>↑</button>
+                    <button type="button" disabled={savingList || index === visibleTasks.length - 1} aria-label={`Move ${task.title} down`}
+                      onClick={() => reorderTask(task.id, visibleTasks[index + 1].id)}>↓</button>
+                  </div>}
+                  <TaskCard
                   task={task}
                   list={task.listId ? listById.get(task.listId) : undefined}
                   aiMode={aiMode}
@@ -820,6 +924,7 @@ export function WorkspaceShell({
                   onOpenEdit={setEditingTask}
                   onOpenFocus={setFocusTask}
                 />
+                </div>
               ))}
             </div>
           )}

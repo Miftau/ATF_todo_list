@@ -29,6 +29,7 @@ export function getPgPool(): Pool {
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 12_000,
     });
+    globalThis.__atfPgPool.on("error", err => console.error("Idle database connection closed", err.message));
   }
 
   return globalThis.__atfPgPool;
@@ -64,6 +65,12 @@ export async function ensureDatabaseSchema(): Promise<void> {
           icon TEXT NOT NULL DEFAULT 'folder',
           position INTEGER NOT NULL DEFAULT 0,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+        ALTER TABLE atf_task_lists ADD COLUMN IF NOT EXISTS task_order JSONB NOT NULL DEFAULT '[]'::jsonb;
+        CREATE TABLE IF NOT EXISTS atf_list_shares (
+          list_id TEXT NOT NULL REFERENCES atf_task_lists(id) ON DELETE CASCADE,
+          email TEXT NOT NULL,
+          PRIMARY KEY(list_id, email)
         );
         CREATE INDEX IF NOT EXISTS atf_task_lists_user_idx ON atf_task_lists (user_id);
 

@@ -1,4 +1,4 @@
-import { auth, isNeonAuthConfigured } from "./server";
+import { getAuth, isNeonAuthConfigured } from "./server";
 import { getDemoSessionFromCookies } from "./demo-session";
 import type { UserIdentity } from "../types";
 
@@ -10,8 +10,9 @@ import type { UserIdentity } from "../types";
 export async function getSessionUser(): Promise<UserIdentity | null> {
   if (isNeonAuthConfigured()) {
     try {
-      const { data: session } = await auth.getSession();
+      const { data: session } = await getAuth().getSession();
       if (session?.user?.id) {
+        if (session.user.emailVerified !== true) return null;
         return {
           id: session.user.id,
           email: session.user.email || "",

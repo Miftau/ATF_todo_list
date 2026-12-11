@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth, isNeonAuthConfigured } from "@/lib/auth/server";
-
-const neonHandlers = auth.handler();
+import { getAuth, isNeonAuthConfigured } from "@/lib/auth/server";
 
 type RouteContext = {
   params: Promise<{ path: string[] }>;
@@ -20,25 +18,25 @@ function unconfiguredResponse() {
 
 export async function GET(req: Request, ctx: RouteContext) {
   if (!isNeonAuthConfigured()) return unconfiguredResponse();
-  return neonHandlers.GET(req, ctx);
+  return getAuth().handler().GET(req, ctx);
 }
 
 export async function POST(req: Request, ctx: RouteContext) {
   if (!isNeonAuthConfigured()) return unconfiguredResponse();
-  return neonHandlers.POST(req, ctx);
+  return getAuth().handler().POST(req, ctx);
 }
 
 export async function PUT(req: Request, ctx: RouteContext) {
   if (!isNeonAuthConfigured()) return unconfiguredResponse();
-  return neonHandlers.PUT(req, ctx);
+  return getAuth().handler().PUT(req, ctx);
 }
 
 export async function DELETE(req: Request, ctx: RouteContext) {
   if (!isNeonAuthConfigured()) return unconfiguredResponse();
-  return neonHandlers.DELETE(req, ctx);
+  return getAuth().handler().DELETE(req, ctx);
 }
 
 export async function PATCH(req: Request, ctx: RouteContext) {
   if (!isNeonAuthConfigured()) return unconfiguredResponse();
-  return neonHandlers.PATCH(req, ctx);
+  return getAuth().handler().PATCH(req, ctx);
 }

@@ -1,5 +1,6 @@
 import {
   pgTable,
+  primaryKey,
   text,
   boolean,
   integer,
@@ -22,6 +23,7 @@ export const taskLists = pgTable(
     userId: text("user_id").notNull(),
     name: text("name").notNull(),
     color: text("color").notNull().default("#C85A32"),
+    taskOrder: jsonb("task_order").$type<string[]>().notNull().default([]),
     icon: text("icon").notNull().default("folder"),
     position: integer("position").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -70,3 +72,8 @@ export const subtasks = pgTable(
     index("atf_subtasks_user_idx").on(table.userId),
   ]
 );
+
+export const listShares = pgTable("atf_list_shares", {
+  listId: text("list_id").notNull().references(() => taskLists.id, { onDelete: "cascade" }),
+  email: text("email").notNull(),
+}, table => [primaryKey({ columns: [table.listId, table.email] })]);

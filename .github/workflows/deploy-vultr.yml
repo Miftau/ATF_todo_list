@@ -2,7 +2,6 @@ name: CI & Deploy to Vultr
 
 on:
   push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -39,6 +38,12 @@ jobs:
 
       - name: Run TypeScript typecheck
         run: npm run typecheck
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Test application
+        run: npm test
 
       - name: Verify Next.js standalone production build
         run: npm run build

@@ -22,11 +22,11 @@ export function createDemoSessionToken(customName?: string): {
   token: string;
   payload: DemoSessionPayload;
 } {
-  const shortId = randomUUID().slice(0, 8);
+  const sessionId = randomUUID();
   const payload: DemoSessionPayload = {
-    userId: `demo_${shortId}`,
+    userId: `demo_${sessionId}`,
     name: customName?.trim() || "Guest Explorer",
-    email: `demo-${shortId}@progressflow.demo`,
+    email: `demo-${sessionId}@progressflow.demo`,
     exp: Math.floor(Date.now() / 1000) + DEMO_TTL_SECONDS,
   };
 
@@ -57,7 +57,7 @@ export function verifyDemoSessionToken(token: string | undefined): DemoSessionPa
       Buffer.from(encoded, "base64url").toString("utf8")
     ) as DemoSessionPayload;
 
-    if (!decoded.userId || !decoded.exp) return null;
+    if (!decoded.userId?.startsWith("demo_") || !Number.isFinite(decoded.exp)) return null;
     if (decoded.exp < Math.floor(Date.now() / 1000)) return null;
     return decoded;
   } catch {

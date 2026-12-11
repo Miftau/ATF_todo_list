@@ -23,14 +23,14 @@ An editorial, mobile-friendly To-Do web application built for the **ATF Challeng
 
 1. **Install dependencies**:
    ```bash
-   npm install
+   npm ci
    ```
 
-2. **Configure `.env.local`** (a starter `.env.local` with a secure random `NEON_AUTH_COOKIE_SECRET` is already created):
+2. **Copy `.env.example` to `.env.local`** and fill in your branch settings. Generate a fresh `NEON_AUTH_COOKIE_SECRET` with `node -e "console.log(require('crypto').randomBytes(36).toString('hex'))"`.
    - `DATABASE_URL`: Your Neon Lakebase Postgres pooled connection string (`-pooler`)
    - `DATABASE_URL_UNPOOLED`: Your Neon direct connection string (optional; used for `npm run db:push`)
    - `NEON_AUTH_BASE_URL`: Your Neon Managed Better Auth URL
-   - `GROQ_API_KEY`: Your free-tier Groq API key from [console.groq.com](https://console.groq.com/keys)
+   - `GROQ_API_KEY`: Optional, for AI features. Your Groq API key from [console.groq.com](https://console.groq.com/keys)
 
 3. **(Optional) Push Drizzle schema explicitly**:
    *(Tables also auto-initialize idempotently on first server query.)*
@@ -45,6 +45,16 @@ An editorial, mobile-friendly To-Do web application built for the **ATF Challeng
    Open `http://localhost:3000`.
 
 ---
+
+## Verification and sharing
+
+Enable email/password and email verification in the Neon Auth settings for the branch in `.env.local`. Configure its email sender and trusted application origin. Sign up with an inbox you can open, enter the six-digit code, then open the workspace. Use **Resend verification code** if delivery fails or a code expires.
+
+Select a collection to rename it, filter or reorder items, or clear completed items. **Share** grants view-only access to the verified account with the email you enter. The recipient opens the collection under **Shared with you**.
+
+## Local tests
+
+Run `npx playwright install chromium` once, then `npm test`. To use installed Chrome on Windows, set `$env:PLAYWRIGHT_CHANNEL="chrome"` in PowerShell. Tests use isolated loopback services and test identities. Real email delivery requires a configured Neon branch and mailbox. Run `npm run typecheck` and `npm run build` to check the production bundle.
 
 ## Deploying to Vultr
 
