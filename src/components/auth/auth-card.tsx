@@ -400,8 +400,8 @@ export function AuthCard({
                   aria-selected={mode === "sign-in"}
                   onClick={() => switchMode("sign-in")}
                   className={`h-10 rounded-full text-sm font-medium transition cursor-pointer ${mode === "sign-in"
-                      ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm"
-                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                 >
                   Sign In
@@ -412,8 +412,8 @@ export function AuthCard({
                   aria-selected={mode === "sign-up"}
                   onClick={() => switchMode("sign-up")}
                   className={`h-10 rounded-full text-sm font-medium transition cursor-pointer ${mode === "sign-up"
-                      ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm"
-                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                    ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm"
+                    : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                 >
                   Create Account
@@ -434,7 +434,7 @@ export function AuthCard({
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
                 {mode === "sign-in" && "Sign in with your account or launch a 1-click demo."}
                 {mode === "sign-up" &&
-                  "Register a persistent account backed by Neon Lakebase Postgres."}
+                  "Register an account."}
                 {mode === "forgot-password" &&
                   "We will send a one-time verification code to help you set a new password."}
                 {mode === "verify-otp" &&
@@ -677,10 +677,10 @@ export function AuthCard({
                             <span
                               key={bar}
                               className={`h-1.5 flex-1 rounded-full transition-colors ${pwdStrength.score >= bar
-                                  ? pwdStrength.score >= 3
-                                    ? "bg-[var(--sage-primary)]"
-                                    : "bg-[var(--amber-primary)]"
-                                  : "bg-[var(--border-subtle)]"
+                                ? pwdStrength.score >= 3
+                                  ? "bg-[var(--sage-primary)]"
+                                  : "bg-[var(--amber-primary)]"
+                                : "bg-[var(--border-subtle)]"
                                 }`}
                             />
                           ))}
