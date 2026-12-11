@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -201,7 +202,7 @@ export function AuthCard({
     try {
       if (mode === "sign-in") {
         // Clear any leftover demo cookie first so real session takes priority cleanly
-        await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => {});
+        await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => { });
 
         const { data, error } = await authClient.signIn.email({
           email: email.trim(),
@@ -227,7 +228,7 @@ export function AuthCard({
       }
 
       if (mode === "sign-up") {
-        await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => {});
+        await fetch("/api/demo-auth", { method: "DELETE" }).catch(() => { });
 
         const { data, error } = await authClient.signUp.email({
           name: name.trim(),
@@ -335,6 +336,10 @@ export function AuthCard({
         </Link>
 
         <div className="flex items-center gap-2">
+          <Link href="/" className="btn btn-sm btn-outline">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back to home
+          </Link>
           <ThemeToggle />
         </div>
       </header>
@@ -394,11 +399,10 @@ export function AuthCard({
                   role="tab"
                   aria-selected={mode === "sign-in"}
                   onClick={() => switchMode("sign-in")}
-                  className={`h-10 rounded-full text-sm font-medium transition cursor-pointer ${
-                    mode === "sign-in"
+                  className={`h-10 rounded-full text-sm font-medium transition cursor-pointer ${mode === "sign-in"
                       ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm"
                       : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                  }`}
+                    }`}
                 >
                   Sign In
                 </button>
@@ -407,11 +411,10 @@ export function AuthCard({
                   role="tab"
                   aria-selected={mode === "sign-up"}
                   onClick={() => switchMode("sign-up")}
-                  className={`h-10 rounded-full text-sm font-medium transition cursor-pointer ${
-                    mode === "sign-up"
+                  className={`h-10 rounded-full text-sm font-medium transition cursor-pointer ${mode === "sign-up"
                       ? "bg-[var(--bg-surface)] text-[var(--ink-primary)] shadow-sm"
                       : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
-                  }`}
+                    }`}
                 >
                   Create Account
                 </button>
@@ -429,7 +432,7 @@ export function AuthCard({
                 {mode === "verify-otp" && "Verify your email"}
               </h1>
               <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-                {mode === "sign-in" && "Sign in with your Neon Auth account or launch a 1-click demo."}
+                {mode === "sign-in" && "Sign in with your account or launch a 1-click demo."}
                 {mode === "sign-up" &&
                   "Register a persistent account backed by Neon Lakebase Postgres."}
                 {mode === "forgot-password" &&
@@ -591,106 +594,105 @@ export function AuthCard({
               {(mode === "sign-in" ||
                 mode === "sign-up" ||
                 (mode === "forgot-password" && bannerSuccess)) && (
-                <div className="flex flex-col gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <label
-                      htmlFor="auth-password"
-                      className="text-sm font-medium text-[var(--ink-primary)]"
-                    >
-                      {mode === "forgot-password" ? "New password" : "Password"}{" "}
-                      <span aria-hidden="true" className="text-[var(--accent-primary)]">*</span>
-                    </label>
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="auth-password"
+                        className="text-sm font-medium text-[var(--ink-primary)]"
+                      >
+                        {mode === "forgot-password" ? "New password" : "Password"}{" "}
+                        <span aria-hidden="true" className="text-[var(--accent-primary)]">*</span>
+                      </label>
 
-                    {mode === "sign-in" && (
+                      {mode === "sign-in" && (
+                        <button
+                          type="button"
+                          onClick={() => switchMode("forgot-password")}
+                          className="text-xs font-medium text-[var(--accent-primary)] hover:underline cursor-pointer"
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="relative">
+                      <input
+                        ref={passwordRef}
+                        id="auth-password"
+                        name="password"
+                        type={showPassword ? "text" : "password"}
+                        required
+                        minLength={mode === "sign-in" ? 1 : 8}
+                        autoComplete={
+                          mode === "sign-in" ? "current-password" : "new-password"
+                        }
+                        enterKeyHint="done"
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          setTouched((prev) => ({ ...prev, password: true }));
+                          if (fieldErrors.password)
+                            setFieldErrors((prev) => ({ ...prev, password: "" }));
+                        }}
+                        onBlur={() => handleBlur("password", password)}
+                        aria-invalid={Boolean(fieldErrors.password) || undefined}
+                        aria-describedby={
+                          fieldErrors.password ? "auth-password-error" : "auth-password-help"
+                        }
+                        placeholder={mode === "sign-in" ? "Enter your password" : "At least 8 characters"}
+                        className="min-h-[48px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2.5 pl-4 pr-12 text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition focus:border-[var(--accent-primary)]"
+                      />
                       <button
                         type="button"
-                        onClick={() => switchMode("forgot-password")}
-                        className="text-xs font-medium text-[var(--accent-primary)] hover:underline cursor-pointer"
+                        onClick={() => setShowPassword((s) => !s)}
+                        aria-pressed={showPassword}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-describedby={unmaskWarningId}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
                       >
-                        Forgot password?
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                        )}
                       </button>
+                      <span id={unmaskWarningId} className="visually-hidden">
+                        Warning: activating this button displays your password visibly on the screen.
+                      </span>
+                    </div>
+
+                    {fieldErrors.password && (
+                      <p
+                        id="auth-password-error"
+                        className="text-xs font-medium text-[var(--danger-primary)]"
+                      >
+                        {fieldErrors.password}
+                      </p>
+                    )}
+
+                    {(mode === "sign-up" || (mode === "forgot-password" && bannerSuccess)) && (
+                      <div id="auth-password-help" className="mt-1 space-y-1.5">
+                        <div className="flex gap-1.5" aria-hidden="true">
+                          {[1, 2, 3, 4].map((bar) => (
+                            <span
+                              key={bar}
+                              className={`h-1.5 flex-1 rounded-full transition-colors ${pwdStrength.score >= bar
+                                  ? pwdStrength.score >= 3
+                                    ? "bg-[var(--sage-primary)]"
+                                    : "bg-[var(--amber-primary)]"
+                                  : "bg-[var(--border-subtle)]"
+                                }`}
+                            />
+                          ))}
+                        </div>
+                        <p className="text-xs text-[var(--ink-muted)]">
+                          Strength: <span className="font-medium">{pwdStrength.label}</span> (8+
+                          characters, mix upper/lowercase & numbers)
+                        </p>
+                      </div>
                     )}
                   </div>
-
-                  <div className="relative">
-                    <input
-                      ref={passwordRef}
-                      id="auth-password"
-                      name="password"
-                      type={showPassword ? "text" : "password"}
-                      required
-                      minLength={mode === "sign-in" ? 1 : 8}
-                      autoComplete={
-                        mode === "sign-in" ? "current-password" : "new-password"
-                      }
-                      enterKeyHint="done"
-                      value={password}
-                      onChange={(e) => {
-                        setPassword(e.target.value);
-                        setTouched((prev) => ({ ...prev, password: true }));
-                        if (fieldErrors.password)
-                          setFieldErrors((prev) => ({ ...prev, password: "" }));
-                      }}
-                      onBlur={() => handleBlur("password", password)}
-                      aria-invalid={Boolean(fieldErrors.password) || undefined}
-                      aria-describedby={
-                        fieldErrors.password ? "auth-password-error" : "auth-password-help"
-                      }
-                      placeholder={mode === "sign-in" ? "Enter your password" : "At least 8 characters"}
-                      className="min-h-[48px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] py-2.5 pl-4 pr-12 text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] transition focus:border-[var(--accent-primary)]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((s) => !s)}
-                      aria-pressed={showPassword}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                      aria-describedby={unmaskWarningId}
-                      className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-10 w-10 items-center justify-center rounded-lg text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] cursor-pointer"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" aria-hidden="true" />
-                      ) : (
-                        <Eye className="h-4 w-4" aria-hidden="true" />
-                      )}
-                    </button>
-                    <span id={unmaskWarningId} className="visually-hidden">
-                      Warning: activating this button displays your password visibly on the screen.
-                    </span>
-                  </div>
-
-                  {fieldErrors.password && (
-                    <p
-                      id="auth-password-error"
-                      className="text-xs font-medium text-[var(--danger-primary)]"
-                    >
-                      {fieldErrors.password}
-                    </p>
-                  )}
-
-                  {(mode === "sign-up" || (mode === "forgot-password" && bannerSuccess)) && (
-                    <div id="auth-password-help" className="mt-1 space-y-1.5">
-                      <div className="flex gap-1.5" aria-hidden="true">
-                        {[1, 2, 3, 4].map((bar) => (
-                          <span
-                            key={bar}
-                            className={`h-1.5 flex-1 rounded-full transition-colors ${
-                              pwdStrength.score >= bar
-                                ? pwdStrength.score >= 3
-                                  ? "bg-[var(--sage-primary)]"
-                                  : "bg-[var(--amber-primary)]"
-                                : "bg-[var(--border-subtle)]"
-                            }`}
-                          />
-                        ))}
-                      </div>
-                      <p className="text-xs text-[var(--ink-muted)]">
-                        Strength: <span className="font-medium">{pwdStrength.label}</span> (8+
-                        characters, mix upper/lowercase & numbers)
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
+                )}
 
               {mode === "sign-in" && (
                 <div className="flex items-center gap-2.5 pt-1">
@@ -766,7 +768,7 @@ export function AuthCard({
                     Interactive Demo Workspace
                   </div>
                   <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
-                    Explore pre-populated tasks, manual mode, and Groq AI tools in one click — no
+                    Explore pre-populated tasks, manual mode, and AI powered scheduling in one click — no
                     registration needed.
                   </p>
                 </div>
